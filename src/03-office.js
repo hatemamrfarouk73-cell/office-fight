@@ -12,33 +12,35 @@ const ZONES = [ // name, colour, x0, z0, x1, z1, which edges carry the name on t
   ['خدمة العملاء', '#b5517c', 14.8, -4.4, 21.6, -.6, 's'], ['الاستراحة', '#c79a3c', 14.2, .8, 21.6, 5.4, 's'],
   ['البوفيه', '#a35b45', -W2, 8, -13, D2, ''], ['الأرشيف', '#8d744a', 13, 8, W2, D2, ''], ['الاستقبال', '#cfc6b4', -13, 8, 13, D2, ''],
 ];
-const calm = (c, k = .42) => '#' + new THREE.Color(c).lerp(new THREE.Color('#77787a'), k).getHexString(); // woven, not painted
+const calm = (c, k = .56) => '#' + new THREE.Color(c).lerp(new THREE.Color('#77787a'), k).getHexString(); // woven, not painted
 const zoneAt = (x, z) => ZONES.find(q => x > q[2] && x < q[4] && z > q[3] && z < q[5]);
 function buildOffice(scene, T) {
+  // one surface: scanned normals and roughness when they loaded, a flat roughness when they did not
+  const pbr = (k, n, rough, o) => new THREE.MeshStandardMaterial({ normalMap: T[k + 'N'] || null, normalScale: new THREE.Vector2(n, n), roughnessMap: T[k + 'R'] || null, roughness: T[k + 'R'] ? 1 : rough, ...o });
   const M = {
-    carpet: new THREE.MeshStandardMaterial({ map: T.pile, color: '#c9c5bb', normalMap: T.carpetN, roughness: .97 }),
-    rug: new THREE.MeshStandardMaterial({ map: T.pile, normalMap: T.carpetN, roughness: .97, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
-    slab: new THREE.MeshStandardMaterial({ map: T.marble, roughness: .3, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    carpet: pbr('carpet', 1.5, .97, { map: T.pile, color: '#c9c5bb' }),
+    rug: pbr('carpet', 1.5, .97, { map: T.pile, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    slab: pbr('marble', .8, .3, { map: T.marble, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
     names: new THREE.MeshStandardMaterial({ map: zoneNames(), roughness: .95, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
-    fab: new THREE.MeshStandardMaterial({ map: T.fabric, normalMap: T.fabricN, vertexColors: true, roughness: .98 }),
-    tint: new THREE.MeshStandardMaterial({ normalMap: T.wallN, normalScale: new THREE.Vector2(.3, .3), vertexColors: true, roughness: .88 }),
-    marble: new THREE.MeshStandardMaterial({ map: T.marble, roughness: .16, metalness: 0 }),
-    wall: new THREE.MeshStandardMaterial({ color: '#efebe2', normalMap: T.wallN, normalScale: new THREE.Vector2(.3, .3), roughness: .9 }),
-    accent: new THREE.MeshStandardMaterial({ color: '#2f5663', normalMap: T.wallN, normalScale: new THREE.Vector2(.3, .3), roughness: .88 }),
+    fab: pbr('fabric', .9, .98, { map: T.fabric, vertexColors: true }),
+    tint: pbr('wall', .5, .88, { vertexColors: true }),
+    marble: pbr('marble', .8, .16, { map: T.marble }),
+    wall: pbr('wall', .5, .9, { color: '#efebe2' }),
+    accent: pbr('wall', .5, .88, { color: '#2f5663' }),
     skirting: new THREE.MeshStandardMaterial({ color: '#d9d6ce', roughness: .5 }),
-    ceiling: new THREE.MeshStandardMaterial({ map: T.ceiling, roughness: .95, emissive: '#fff', emissiveMap: T.ceiling, emissiveIntensity: .5 }),
-    oak: new THREE.MeshStandardMaterial({ map: T.oak, roughness: .48 }),
-    walnut: new THREE.MeshStandardMaterial({ map: T.walnut, roughness: .4 }),
+    ceiling: new THREE.MeshStandardMaterial({ map: T.ceiling, roughness: .95, emissive: '#fff', emissiveMap: T.ceiling, emissiveIntensity: .42 }),
+    oak: pbr('oak', .8, .48, { map: T.oak }),
+    walnut: pbr('walnut', .8, .4, { map: T.walnut }),
     white: new THREE.MeshStandardMaterial({ color: '#eeeeec', roughness: .42 }),
     grey: new THREE.MeshStandardMaterial({ color: '#8b9095', roughness: .5 }),
     alu: new THREE.MeshStandardMaterial({ color: '#c6c9cc', roughness: .32, metalness: .85 }),
     dark: new THREE.MeshStandardMaterial({ color: '#1d1f22', roughness: .45 }),
     chrome: new THREE.MeshStandardMaterial({ color: '#dfe1e3', roughness: .14, metalness: 1 }),
-    fabric: new THREE.MeshStandardMaterial({ map: T.fabric, normalMap: T.fabricN, color: '#9fb0b8', roughness: .98 }),
-    fabric2: new THREE.MeshStandardMaterial({ map: T.fabric, normalMap: T.fabricN, color: '#3f7f86', roughness: .98 }),
-    chair: new THREE.MeshStandardMaterial({ map: T.fabric, normalMap: T.fabricN, color: '#30363e', roughness: .95 }),
-    sofa: new THREE.MeshStandardMaterial({ map: T.fabric, normalMap: T.fabricN, color: '#b9683f', roughness: .98 }),
-    leather: new THREE.MeshStandardMaterial({ color: '#2a211d', roughness: .42 }),
+    fabric: pbr('fabric', .9, .98, { map: T.fabric, color: '#9fb0b8' }),
+    fabric2: pbr('fabric', .9, .98, { map: T.fabric, color: '#3f7f86' }),
+    chair: pbr('wool', .9, .95, { map: T.wool, color: '#30363e' }),
+    sofa: pbr('wool', .9, .98, { map: T.wool, color: '#b9683f' }),
+    leather: pbr('leather', 1, .42, { color: '#2a211d' }),
     leaf: new THREE.MeshStandardMaterial({ color: '#3f7a3a', roughness: .6, side: THREE.DoubleSide }),
     soil: new THREE.MeshStandardMaterial({ color: '#3a2c22', roughness: 1 }),
     paper: new THREE.MeshStandardMaterial({ color: '#f6f5f0', roughness: .9 }),
@@ -52,13 +54,13 @@ function buildOffice(scene, T) {
     screen: new THREE.MeshBasicMaterial({ map: screenAtlas(), color: new THREE.Color(1.05, 1.05, 1.05) }),
     vc: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }),
   };
-  const TILE = { slab: .6, carpet: 1, rug: 1, fab: .32, tint: 1.6, marble: 1.2, wall: 1.6, accent: 1.6, ceiling: 1.2, oak: .9, walnut: .9, fabric: .32, fabric2: .32, chair: .25, sofa: .3 };
+  const TILE = { slab: 1.5, carpet: 1, rug: 1, fab: .4, tint: 1.8, marble: 1.9, wall: 1.8, accent: 1.8, ceiling: 1.2, oak: .9, walnut: .9, fabric: .4, fabric2: .4, chair: .3, sofa: .35, leather: .5 };
   const NOSHADOW = new Set(['glass', 'pane', 'frost', 'light', 'screen', 'names', 'rug', 'slab', 'carpet', 'marble', 'water']), NOAO = new Set(['names', 'glass', 'pane', 'frost', 'water']);
   const bag = {}, I = new THREE.Matrix4(); let mat = I.clone(), rq = 0;
   const rnd = rngOf(2024); let cur = -1; const breakable = (type, fn) => { cur = breaks.length; breaks.push({ type, on: true, cols: [], parts: [] }); fn(); cur = -1; };
   const at = (x, z, rot, fn, y = 0) => { const p = mat, q = rq; mat = mat.clone().multiply(new THREE.Matrix4().makeRotationY(rot * Math.PI / 2).setPosition(x, y, z)); rq += rot; fn(); mat = p; rq = q; };
   const add = (k, g) => {
-    g = g.index ? g.toNonIndexed() : g; if (k.includes('#')) { const c = k.slice(k.indexOf('#')); k = k.slice(0, k.indexOf('#')); paint(g, k == 'fab' ? calm(c, .3) : c); } // 'fab#2f74b5': a painted material
+    g = g.index ? g.toNonIndexed() : g; if (k.includes('#')) { const c = k.slice(k.indexOf('#')); k = k.slice(0, k.indexOf('#')); paint(g, k == 'fab' ? calm(c, .42) : c); } // 'fab#2f74b5': a painted material
     if (TILE[k]) { // project UVs so every surface keeps real-world texture scale
       const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2), s = TILE[k]; g.computeBoundingBox(); const b = g.boundingBox.getSize(new THREE.Vector3()), wood = k == 'oak' || k == 'walnut', o = wood ? rnd() : 0, swap = wood && b.z > b.x && b.z > b.y, up = wood && b.y > b.x && b.y > b.z;
       for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let a, c; if (ay >= ax && ay >= az) { a = p.getX(i); c = p.getZ(i); if (swap) [a, c] = [c, a]; } else if (ax > az) { a = p.getZ(i); c = p.getY(i); if (up) [a, c] = [c, a]; } else { a = p.getX(i); c = p.getY(i); if (up) [a, c] = [c, a]; } u[i * 2] = a / s + o; u[i * 2 + 1] = c / s + o; }
@@ -211,7 +213,7 @@ function buildOffice(scene, T) {
   const statics = [];
   for (const k in bag) { const g = mergeGeometries(bag[k], false); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M[k]); m.name = k; m.userData.fixed = true; m.castShadow = !NOSHADOW.has(k); m.receiveShadow = k != 'light' && k != 'screen'; m.userData.noAO = NOAO.has(k); if (NOAO.has(k)) m.renderOrder = k == 'frost' ? 3 : 2; m.matrixAutoUpdate = false; scene.add(m); statics.push(m); let n = 0; for (const q of bag[k]) { const c = q.attributes.position.count, l = q.userData.br >= 0 && breaks[q.userData.br].parts; if (l) { const e = l.at(-1); if (e && e.k == k && e.start + e.count == n) e.count += c; else l.push({ k, mesh: m, start: n, count: c }); } n += c; } }
   // street outside
-  const sky = new THREE.Mesh(new THREE.CylinderGeometry(80, 80, 105, 64, 1, true, Math.PI * .72, Math.PI * 1.2), new THREE.MeshBasicMaterial({ map: cairoTexture(), side: THREE.BackSide, color: new THREE.Color(1.12, 1.08, 1.02), fog: false }));
+  const sky = new THREE.Mesh(new THREE.CylinderGeometry(80, 80, 105, 64, 1, true, Math.PI * .72, Math.PI * 1.2), new THREE.MeshBasicMaterial({ map: cairoTexture(), side: THREE.BackSide, color: new THREE.Color(2.1, 2.08, 2.05), fog: false }));
   sky.material.map.wrapS = THREE.RepeatWrapping; sky.material.map.repeat.x = -1; sky.position.y = 9; sky.rotation.y = 0; sky.userData.noAO = true; scene.add(sky);
   return { M, statics, sky };
 }

@@ -33,9 +33,18 @@ function normalFrom(h, n, k) {
     return [(nx / l * .5 + .5) * 255, (ny / l * .5 + .5) * 255, (1 / l * .5 + .5) * 255];
   }), { srgb: false });
 }
-function makeTextures() {
+/* scanned materials (Poly Haven, CC0): colour, surface normals and roughness; phones get the half-size set */
+const SCANS = ['carpet', 'carpet-n', 'carpet-r', 'oak', 'oak-n', 'oak-r', 'walnut', 'walnut-n', 'walnut-r', 'fabric', 'fabric-n', 'fabric-r', 'wool', 'wool-n', 'wool-r', 'marble', 'marble-n', 'marble-r', 'leather-n', 'leather-r', 'wall-n', 'wall-r'];
+async function loadScans(small) {
+  const L = new THREE.TextureLoader(), T = {}, one = async (n, tries = 2) => { try { return await L.loadAsync('assets/tex/' + n + (small ? '-s' : '') + '.webp'); } catch (e) { if (tries > 1) return one(n, tries - 1); throw e; } };
+  const late = new Promise((_, no) => setTimeout(() => no(new Error('slow')), 20000));
+  try { await Promise.race([late, Promise.all(SCANS.map(async n => { const t = await one(n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = small ? 4 : 8; if (!n.includes('-')) t.colorSpace = THREE.SRGBColorSpace; T[n] = t; }))]); return T; } catch (e) { console.warn('drawn materials instead of scans'); return null; }
+}
+function makeTextures(S) {
   const T = {}, N = 512, r = rngOf(7), white = Float32Array.from({ length: N * N }, r);
   const n8 = noiseField(N, 8, 3), n32 = noiseField(N, 32, 4), n128 = noiseField(N, 128, 5);
+  if (S) { Object.assign(T, { pile: S.carpet, carpetN: S['carpet-n'], carpetR: S['carpet-r'], wool: S.wool, woolN: S['wool-n'], woolR: S['wool-r'], leatherN: S['leather-n'], leatherR: S['leather-r'], wallN: S['wall-n'], wallR: S['wall-r'] }); for (const k of ['oak', 'walnut', 'fabric', 'marble']) { T[k] = S[k]; T[k + 'N'] = S[k + '-n']; T[k + 'R'] = S[k + '-r']; } }
+  else {
   // carpet: 2x2 tiles of 50 cm, quarter-turned pile
   const ch = new Float32Array(N * N);
   T.carpet = tex(pixels(N, (x, y) => {
@@ -79,7 +88,8 @@ function makeTextures() {
   }));
   T.fabricN = normalFrom(fh, N, 1.1);
   const wall = new Float32Array(N * N); for (let i = 0; i < N * N; i++) wall[i] = n128[i] * .7 + n32[i] * .3;
-  T.wallN = normalFrom(wall, N, .45);
+  T.wallN = normalFrom(wall, N, .45); T.wool = T.fabric; T.woolN = T.fabricN;
+  }
   // mineral-fibre ceiling, one texture = 2x2 tiles of 60 cm
   T.ceiling = tex(pixels(N, (x, y) => {
     const e = Math.min(x & 255, 255 - (x & 255), y & 255, 255 - (y & 255)); if (e < 5) return e < 1 ? [150, 150, 148] : [246, 246, 244];

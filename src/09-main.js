@@ -5,19 +5,30 @@ const inv = []; let sel = 0, shake = 0, playing = false, renderer, camera, compo
 const keys = {}, stick = { x: 0, y: 0, id: null }, look = { id: null, x: 0, y: 0 }; let combo = 0, comboT = 0, hold = 0, chairAt = -1, tapped = false, tapAge = 0, lockT = null, firing = false, duckHold = false, shieldHold = false, wasFiring = false, closeT = null, toldShield = false; const dashDir = { x: 0, z: 0 };
 const dots = [];
 
-function initScene() {
+/* one colour grade for every quality level: film-like range, soft contrast, cool shade against warm light */
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `
+vec3 CustomToneMapping( vec3 color ) {
+  color = AgXToneMapping( color );
+  vec3 c = pow( max( color, 0. ), vec3( 1. / 2.2 ) );
+  c = mix( c, c * c * ( 3. - 2. * c ), .85 );
+  float l = dot( c, vec3( .2126, .7152, .0722 ) );
+  c = mix( vec3( l ), c, 1.1 );
+  c += mix( vec3( -.012, .0, .016 ), vec3( .014, .004, -.018 ), smoothstep( .15, .8, l ) );
+  return pow( clamp( c, 0., 1. ), vec3( 2.2 ) );
+}`);
+function initScene(scans) {
   renderer = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: true, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1.12;
   scene = new THREE.Scene(); scene.background = new THREE.Color('#cfdbe4'); camera = new THREE.PerspectiveCamera(68, 1, .12, 150);
-  const T = makeTextures(); buildItems(); const off = buildOffice(scene, T); indexColliders(); buildNav(); Plan.init();
+  const T = makeTextures(scans); buildItems(); const off = buildOffice(scene, T); indexColliders(); buildNav(); Plan.init();
   // daylight through the north glazing
-  sun = new THREE.DirectionalLight('#ffe6c2', 5.2); sun.position.set(-13, 15, -34); sun.target.position.set(0, 0, -7); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 85 }); sun.shadow.mapSize.set(TOUCH ? 1024 : 3072, TOUCH ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
+  sun = new THREE.DirectionalLight('#ffdcae', 9); sun.position.set(-13, 15, -34); sun.target.position.set(0, 0, -7); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 85 }); sun.shadow.mapSize.set(TOUCH ? 1024 : 3072, TOUCH ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
   // the ceiling panels act as one broad soft source; its near plane starts under the ceiling
-  down = new THREE.DirectionalLight('#fff6e8', 1.7); down.position.set(.5, 3.02, .35); down.target.position.set(0, 0, 0); down.castShadow = true; Object.assign(down.shadow.camera, { left: -22.5, right: 22.5, top: 15.5, bottom: -15.5, near: .01, far: 6 }); down.shadow.mapSize.set(TOUCH ? 1536 : 3072, TOUCH ? 1024 : 2048); down.shadow.bias = -.0006; down.shadow.normalBias = .02; down.shadow.radius = 5; scene.add(down, down.target);
+  down = new THREE.DirectionalLight('#fff3e2', 1.9); down.position.set(.5, 3.02, .35); down.target.position.set(0, 0, 0); down.castShadow = true; Object.assign(down.shadow.camera, { left: -22.5, right: 22.5, top: 15.5, bottom: -15.5, near: .01, far: 6 }); down.shadow.mapSize.set(TOUCH ? 1536 : 3072, TOUCH ? 1024 : 2048); down.shadow.bias = -.0006; down.shadow.normalBias = .02; down.shadow.radius = 5; scene.add(down, down.target);
   const hemi = new THREE.HemisphereLight('#f4f3ee', '#b5ada0', 1.6); scene.add(hemi);
   buildSpots(); FX.init(); for (let i = 0; i < 16; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.017, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .85 - i * .045, depthWrite: false })); d.visible = false; d.userData.noAO = true; scene.add(d); dots.push(d); }
   // light the room with a capture of itself, twice for a second bounce
-  const pm = new THREE.PMREMGenerator(renderer); for (let i = 0; i < 2; i++) { scene.position.set(4, -1.7, 2.6); scene.updateMatrixWorld(true); off.statics.forEach(m => { m.matrixAutoUpdate = true; m.updateMatrixWorld(true); }); const rt = pm.fromScene(scene, .02, .1, 200); scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); scene.environment = rt.texture; scene.environmentIntensity = 1.25; hemi.intensity = .4; }
+  const pm = new THREE.PMREMGenerator(renderer); for (let i = 0; i < 2; i++) { scene.position.set(4, -1.7, 2.6); scene.updateMatrixWorld(true); off.statics.forEach(m => { m.matrixAutoUpdate = true; m.updateMatrixWorld(true); }); const rt = pm.fromScene(scene, .02, .1, 200); scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); scene.environment = rt.texture; scene.environmentIntensity = 1; hemi.intensity = .22; }
   off.statics.forEach(m => { m.matrixAutoUpdate = false; }); pm.dispose();
   const ao = new THREE.TextureLoader().load('assets/floor-ao.webp', t => { for (const k of ['carpet', 'marble']) { const m = off.M[k]; m.aoMap = t; m.aoMapIntensity = 1; t.channel = 1; m.needsUpdate = true; } }, undefined, () => { }); ao.flipY = false;
   off.statics.filter(m => m.name == 'carpet' || m.name == 'marble').forEach(m => { const p = m.geometry.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = (p.getX(i) + W2) / (W2 * 2); u[i * 2 + 1] = (p.getZ(i) + D2) / (D2 * 2); } m.geometry.setAttribute('uv1', new THREE.BufferAttribute(u, 2)); });
@@ -26,15 +37,15 @@ function initComposer() {
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }); composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
   gtao = new GTAOPass(scene, camera, 1, 1); gtao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12, screenSpaceRadius: false }); gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 }); gtao.blendIntensity = .9;
   const ov = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = function () { ov(); const c = this._visibilityCache; scene.traverse(o => { if (o.userData.noAO) { if (!c.has?.(o)) c.set?.(o, o.visible); o.visible = false; } }); };
-  composer.addPass(gtao); composer.addPass(new OutputPass()); 
+  composer.addPass(gtao); const out = new OutputPass(); out.material.fragmentShader = out.material.fragmentShader.replace('// color space', 'gl_FragColor.rgb = CustomToneMapping( gl_FragColor.rgb );'); composer.addPass(out);
 }
 let sizeKey = '', wantSize = false;
 function resize() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio || 1, quality == 'high' ? 1.5 : TOUCH ? 1.4 : 1) * dyn, key = [w, h, pr].join(); if (key === sizeKey) return; sizeKey = key; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); } camera.aspect = w / h; camera.fov = w < h ? 78 : 66; camera.updateProjectionMatrix(); }
 let dyn = 1;
-let shadowJob = 0; const plain = new Map();
+let shadowJob = 0, bump = true; const plain = new Map();
 function setQuality(q) { // 'low' keeps one still shadow map for the furniture and soft blobs under people
   quality = q; const hi = q == 'high'; if (hi && !composer) initComposer(); shadowJob = 4; wantSize = true;
-  scene.traverse(o => { if (o.isSkinnedMesh) o.castShadow = hi; if (!o.userData.fixed || !o.material.normalMap && !plain.has(o.material)) return; const m = o.material; if (!plain.has(m)) plain.set(m, m.normalMap); m.normalMap = hi ? plain.get(m) : null; m.needsUpdate = true; }); $('#qual').textContent = 'الجرافيك: ' + (q == 'high' ? 'عالي' : 'سريع'); }
+  scene.traverse(o => { if (o.isSkinnedMesh) o.castShadow = hi; if (!o.userData.fixed || !o.material.normalMap && !plain.has(o.material)) return; const m = o.material; if (!plain.has(m)) plain.set(m, m.normalMap); m.normalMap = hi || bump ? plain.get(m) : null; m.needsUpdate = true; }); $('#qual').textContent = 'الجرافيك: ' + (q == 'high' ? 'عالي' : 'سريع'); }
 
 /* thumbnails for the item slots and the winner's portrait */
 function thumbs() {
@@ -167,7 +178,7 @@ function tick(dt, now, raw = dt) {
   FX.step(dt); const hi = quality == 'high'; renderer.shadowMap.autoUpdate = false; sun.shadow.autoUpdate = false; down.shadow.autoUpdate = false; if (hi || shadowJob > 0) { shadowJob--; renderer.shadowMap.needsUpdate = true; down.shadow.needsUpdate = true; if (!hi || frame < 4 || frame % 3 == 0) sun.shadow.needsUpdate = true; }
   if (hi && composer) composer.render(dt); else renderer.render(scene, camera);
   // step the picture quality down when the machine cannot keep up
-  if (raw < .5 && !document.hidden && !self.__still) { if (raw > 1 / 38) slow += raw; else slow = Math.max(0, slow - raw * .7); if (slow > 2.2) { slow = 0; if (quality == 'high') setQuality('low'); else if (dyn > .75) { dyn -= .12; wantSize = true; } } }
+  if (raw < .5 && !document.hidden && !self.__still) { if (raw > 1 / 38) slow += raw; else slow = Math.max(0, slow - raw * .7); if (slow > 2.2) { slow = 0; if (quality == 'high') setQuality('low'); else if (bump) { bump = false; setQuality('low'); } else if (dyn > .75) { dyn -= .12; wantSize = true; } } }
 }
 const extras = [];
 function menuDoll() { doll = new Person(scene); }
@@ -184,7 +195,7 @@ async function boot() {
   $('#menu form').onsubmit = e => { e.preventDefault(); if ($('#lobby').hidden) finishCard(); else if (ready) play(); }; $('#resume').onclick = resumeLook; $('#quit').onclick = quit; $('#menuBtn').onclick = () => { paused = true; document.body.classList.add('paused'); }; const mu = $('#mute'), ml = () => mu.textContent = 'الصوت: ' + (Snd.on ? 'شغال' : 'مقفول'); ml(); mu.onclick = () => { Snd.mute(Snd.on); ml(); save(); }; $('#qual').onclick = () => { dyn = 1; slow = 0; setQuality(quality == 'high' ? 'low' : 'high'); save(); };
   await Promise.race([Promise.all(['500', '700', '800'].map(w => document.fonts.load(`${w} 40px Alexandria`, 'مكتب'))), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
   await new Promise(r => setTimeout(r, 30)); const go = $('#go'); let ready = false;
-  try { initScene(); } catch (e) { console.error(e); go.textContent = 'المتصفح ده مش بيدعم الـ 3D'; return; }
+  const scans = await loadScans(TOUCH); try { initScene(scans); } catch (e) { console.error(e); go.textContent = 'المتصفح ده مش بيدعم الـ 3D'; return; }
   setQuality(o.quality || (TOUCH ? 'low' : 'high')); thumbs(); addEventListener('resize', () => { wantSize = true; }); if (!self.__still) requestAnimationFrame(t => { last = t; loop(t); });
   const good = await loadPeople(p => { go.textContent = 'الموظفين في الطريق ' + ar(Math.round(p * 100)) + '٪'; }); if (!Object.keys(models).length || !clips) { go.textContent = 'تعذر تحميل الشخصيات، حدّث الصفحة'; return; }
   menuDoll(); ready = true; go.disabled = false; go.textContent = 'ادخل المكتب'; self.__ready = good;
