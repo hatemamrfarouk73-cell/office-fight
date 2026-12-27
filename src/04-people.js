@@ -29,12 +29,19 @@ const sampleY = (c, t) => { const f = (t * c.fps) % c.n, a = Math.floor(f); retu
 let blobGeo, blobMat;
 function blobShadow(w = .95) { if (!blobGeo) { blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); blobMat = new THREE.MeshBasicMaterial({ map: tex(canvas(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(.5, 'rgba(0,0,0,.3)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), { repeat: false }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); } const m = new THREE.Mesh(blobGeo, blobMat); m.scale.set(w, 1, w); m.position.y = .01; m.renderOrder = 1; m.userData.noAO = true; m.userData.blob = true; return m; }
 class Person {
-  constructor(scene) { this.root = new THREE.Group(); scene.add(this.root); this.scene = scene; this.char = -1; this.w = { move: 0, run: 0, crouch: 0, cheer: 0 }; this.phase = Math.random(); this.blob = blobShadow(); this.root.add(this.blob); this.t = Math.random() * 3; this.legYaw = 0; this.arm = 0; this.rel = 9; this.fall = 0; this.fallDir = 1; this.flinch = 0; this.heldId = -1; }
+  constructor(scene) { this.root = new THREE.Group(); scene.add(this.root); this.scene = scene; this.char = -1; this.w = { move: 0, run: 0, crouch: 0, cheer: 0 }; this.phase = Math.random(); this.blob = blobShadow(); this.root.add(this.blob); this.t = Math.random() * 3; this.legYaw = 0; this.arm = 0; this.rel = 9; this.fall = 0; this.fallDir = 1; this.flinch = 0; this.heldId = -1; this.tok = 0; this.key = ''; }
+  setAvatar(av) { // builds in the background and swaps when ready, so the old look stays until then
+    if (this.av === av) return; this.av = av; const key = av.join(); if (this.key === key) return; this.key = key; const n = ++this.tok; this.char = -1;
+    this.wait = buildAvatar(av).then(b => { if (n !== this.tok || this.gone) { freeAvatar(b); return; } this.setBody(b, av[0] ? 'f' : 'm'); }).catch(e => { console.warn('avatar', e); if (n === this.tok && !this.body && !this.gone) { this.setChar(av[0] ? 1 : 0); this.key = ''; } });
+  }
+  setBody(b, g) {
+    if (this.body) { this.body.removeFromParent(); if (this.body.userData.own) freeAvatar(this.body); } this.body = b; this.root.add(b); this.b = {}; b.traverse(o => { if (o.isMesh) o.castShadow = quality == 'high'; if (o.isBone || /^Bip01/.test(o.name)) this.b[o.name] = o; });
+    this.g = g; this.hip = this.b.Bip01; this.restY = this.hip.position.y; this.heldId = -1; this.held = null;
+    const c = clips[g + '_idle']; this.list = c.bones.filter(n => this.b[n]).map(n => ({ o: this.b[n], i: c.idx[n], run: clips[g + '_run'].idx[n], walk: clips[g + '_walk'].idx[n], crouch: clips[g + '_crouch'].idx[n], cheer: clips[g + '_cheer'].idx[n] }));
+  }
+  adopt(o) { if (!o.body?.userData.own) return; const b = o.body; o.body = null; o.key = ''; o.av = null; o.tok++; this.setBody(b, b.userData.sex ? 'f' : 'm'); this.key = b.userData.key; }
   setChar(i) {
-    i = models[i] ? i : +Object.keys(models)[0]; if (this.char === i || !models[i] || !clips) return; this.char = i; if (this.body) this.root.remove(this.body);
-    this.body = cloneSkinned(models[i]); this.root.add(this.body); this.b = {}; this.body.traverse(o => { if (o.isMesh) o.castShadow = quality == 'high'; if (o.isBone || /^Bip01/.test(o.name)) this.b[o.name] = o; });
-    this.g = CHARS[i].g; this.hip = this.b.Bip01; this.restY = this.hip.position.y; this.heldId = -1; this.held = null;
-    const c = clips[this.g + '_idle']; this.list = c.bones.filter(n => this.b[n]).map(n => ({ o: this.b[n], i: c.idx[n], run: clips[this.g + '_run'].idx[n], walk: clips[this.g + '_walk'].idx[n], crouch: clips[this.g + '_crouch'].idx[n], cheer: clips[this.g + '_cheer'].idx[n] }));
+    i = models[i] ? i : +Object.keys(models)[0]; if (this.char === i || !models[i] || !clips) return; this.char = i; this.setBody(cloneSkinned(models[i]), CHARS[i].g);
   }
   hold(id) { if (this.heldId === id || !this.b) return; this.heldId = id; if (this.held) this.held.removeFromParent(); this.held = null; if (id < 0) return; const it = ITEMS[id]; this.held = new THREE.Mesh(it.geo, it.mat); this.held.castShadow = quality == 'high'; this.held.position.set(.1, .035, 0); this.b.Bip01_R_Hand?.add(this.held); }
   worldRot(bone, axis, ang) { // rotate a bone about a direction given in body space
@@ -42,7 +49,7 @@ class Person {
   }
   // s: {x,z,yaw,pitch,vx,vz,crouch,charge(0..1),alive,cheer}
   update(dt, s) {
-    this.setChar(s.char); if (!this.body) return; this.t += dt; const W = this.w, ease = (k, v, r = 10) => W[k] += (v - W[k]) * Math.min(1, dt * r);
+    if (s.av && clips) this.setAvatar(s.av); else if (!s.av) this.setChar(s.char); this.root.position.set(s.x, 0, s.z); if (!this.body) return; this.t += dt; const W = this.w, ease = (k, v, r = 10) => W[k] += (v - W[k]) * Math.min(1, dt * r);
     const sp = Math.hypot(s.vx, s.vz), f = -Math.sin(s.yaw) * s.vx - Math.cos(s.yaw) * s.vz, side = -Math.cos(s.yaw) * s.vx + Math.sin(s.yaw) * s.vz; // side > 0 = left
     ease('move', s.alive ? Math.min(1, sp / 1.1) : 0); ease('run', sp > 2.4 ? 1 : 0, 7); ease('crouch', s.crouch && s.alive ? 1 : 0, 12); ease('cheer', s.cheer && s.alive ? 1 : 0, 5);
     let ang = 0, dir = 1; if (sp > .4) { ang = Math.atan2(side, f); if (Math.abs(ang) > 1.9) { dir = -1; ang = ang > 0 ? ang - Math.PI : ang + Math.PI; } } this.legYaw += (ang - this.legYaw) * Math.min(1, dt * 9);
@@ -77,9 +84,9 @@ class Person {
     if (this.held) { const sc = this.body.scale.x || 1; this.held.scale.setScalar(1 / sc); this.held.visible = s.alive && this.rel > .3 && W.cheer < .4; }
   }
   throwAnim(st = 'over') { this.rel = 0; this.arm = 0; this.style = st; }
-  dispose() { this.scene.remove(this.root); this.tag?.removeFromParent(); }
+  dispose() { this.gone = true; if (this.body?.userData.own) freeAvatar(this.body); this.scene.remove(this.root); this.tag?.removeFromParent(); }
 }
-function nameTag(name, color) {
-  const c = canvas(512, 112, (g, w, h) => { g.font = `700 46px ${FONT}`; g.direction = 'rtl'; const tw = Math.min(480, g.measureText(name).width + 48); g.fillStyle = 'rgba(16,28,34,.72)'; g.beginPath(); g.roundRect((w - tw) / 2, 14, tw, 84, 14); g.fill(); g.fillStyle = color; g.fillRect((w - tw) / 2 + 18, 88, tw - 36, 5); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 56, 440); });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c, { repeat: false }), depthWrite: false, toneMapped: false })); s.scale.set(.92, .2, 1); s.renderOrder = 6; s.userData.noAO = true; return s;
+function nameTag(name, color, dept) {
+  const c = canvas(512, dept ? 164 : 112, (g, w, h) => { g.font = `700 46px ${FONT}`; g.direction = 'rtl'; const tw = Math.min(480, g.measureText(name).width + 48); g.fillStyle = 'rgba(16,28,34,.72)'; g.beginPath(); g.roundRect((w - tw) / 2, 14, tw, 84, 14); g.fill(); g.fillStyle = color; g.fillRect((w - tw) / 2 + 18, 88, tw - 36, 5); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 56, 440); if (dept) { g.font = `500 32px ${FONT}`; const dw = g.measureText(dept[0]).width + 36; g.fillStyle = dept[1]; g.beginPath(); g.roundRect((w - dw) / 2, 104, dw, 50, 8); g.fill(); g.fillStyle = '#fff'; g.fillText(dept[0], w / 2, 130, 420); } });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c, { repeat: false }), depthWrite: false, toneMapped: false })); s.scale.set(.92, dept ? .295 : .2, 1); if (dept) s.center.set(.5, .34); s.renderOrder = 6; s.userData.noAO = true; return s;
 }

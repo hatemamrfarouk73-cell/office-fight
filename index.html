@@ -22,14 +22,32 @@ h1{margin:0;font-size:46px;line-height:1.1;padding-bottom:12px;font-weight:800;c
 .rule{font-weight:500}
 fieldset{border:0;margin:0;padding:0}
 legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:block}
-#name{width:100%;height:46px;border:0;border-bottom:2px solid var(--teal);background:#eef1ef;padding:0 12px;font-size:17px;border-radius:0;user-select:text;-webkit-user-select:text}
-#chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-#chars label{cursor:pointer;text-align:center;font-size:13px;line-height:1.25}
-#chars img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#cfdcdf;border-radius:3px;margin-bottom:4px}
-#chars input,.seg input{position:absolute;opacity:0;width:1px;height:1px}
-#chars input:checked+img{outline:3px solid var(--red);outline-offset:1px}
-#chars input:checked~span{font-weight:700;color:var(--red)}
-#chars input:focus-visible+img{outline:3px solid var(--gold)}
+#name,#dept{width:100%;color:var(--ink);font-family:inherit;height:46px;border:0;border-bottom:2px solid var(--teal);background:#eef1ef;padding:0 12px;font-size:17px;border-radius:0;user-select:text;-webkit-user-select:text}
+.seg input,.sw input,.pics input{position:absolute;opacity:0;width:1px;height:1px}
+#card,#lobby{display:grid;gap:13px}
+#need{color:var(--red);font-weight:700;font-size:14px}
+.mk{display:grid;grid-template-columns:1fr auto;gap:8px}
+#dice,#edit{min-height:44px;border:2px solid var(--teal);background:none;color:var(--teal);font-weight:700;font-size:14px;border-radius:3px;padding:0 14px}
+#tabs{display:flex;border-bottom:2px solid var(--line)}
+#tabs button{flex:1 1 auto;min-height:44px;border:0;background:none;padding:0 5px;font-size:14px;font-weight:500;white-space:nowrap;margin-bottom:-2px;border-bottom:4px solid transparent}
+#tabs [aria-pressed=true]{font-weight:800;color:var(--red);border-color:var(--red)}
+#edbody{display:grid;gap:12px;align-content:start;height:232px;overflow:auto}
+.sw{display:flex;flex-wrap:wrap;gap:6px;padding:3px}
+.sw label,.pics label{cursor:pointer}
+.sw span{display:block;width:38px;height:38px;border-radius:50%;border:1px solid rgba(20,38,45,.3)}
+.sw .own{background:linear-gradient(135deg,transparent 47%,var(--red) 47% 53%,transparent 53%),#fff}
+.sw input:checked+span{outline:3px solid var(--red);outline-offset:1px}
+.sw input:focus-visible+span,.pics input:focus-visible+img{outline:3px solid var(--gold)}
+.pics{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 8px;touch-action:pan-x}
+.pics label{flex:none}
+.pics img{display:block;width:76px;height:92px;object-fit:cover;background:#cfdcdf;border-radius:3px}
+.pics.body img{width:70px;height:108px}
+.pics input:checked+img{outline:3px solid var(--red);outline-offset:1px}
+.seg.wrap{flex-wrap:wrap}.seg.wrap label{flex:1 0 auto}.seg.wrap span{padding:0 8px;font-size:15px}
+.tip{font-size:14px;color:#45575e}
+#next{height:52px;border:0;background:var(--red);color:#fff;font-size:18px;font-weight:800;border-radius:3px}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.who b{font-size:22px;line-height:1.3;overflow-wrap:anywhere}.who span{color:#fff;padding:2px 10px;border-radius:3px;font-size:14px}.who button{margin-inline-start:auto}
+#wait{position:fixed;top:16px;left:16px;background:rgba(16,30,36,.75);color:#fff;padding:6px 14px;border-radius:3px;font-size:14px;pointer-events:none}.playing #wait{display:none}
 .seg{display:flex;gap:4px}
 .seg label{flex:1;cursor:pointer}
 .seg span{display:grid;place-items:center;height:44px;background:#e6ebea;border-radius:3px;font-weight:500;white-space:nowrap}
@@ -105,7 +123,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border:2px solid rgba(255,255,255,.6);border-radius:50%;opacity:0;pointer-events:none}
 #stick.on{opacity:1}#stick i{position:absolute;inset:28px;background:rgba(255,255,255,.8);border-radius:50%}
 .touch .keys{display:none}
-@media(max-width:760px){#menu{align-items:end;padding:0}#menu form{width:100%;padding:18px 16px;gap:12px;margin-top:22vh}h1{font-size:36px}#inv button{width:62px;height:66px}#inv img{width:36px;height:36px}#dashwrap{bottom:92px}#board{top:70px;width:150px}#board li{height:24px;font-size:12px}#feed{top:66px}#end{bottom:200px}}
+@media(max-width:760px){#menu{align-items:end;padding:0}#menu form{width:100%;padding:14px 14px 12px;gap:10px;margin-top:34dvh}#menu .top .rule,#card~.credit{display:none}h1{font-size:24px;padding-bottom:0}#card,#lobby{gap:10px}#edbody{height:clamp(120px,calc(66dvh - 322px),240px)}#inv button{width:62px;height:66px}#inv img{width:36px;height:36px}#dashwrap{bottom:92px}#board{top:70px;width:150px}#board li{height:24px;font-size:12px}#feed{top:66px}#end{bottom:300px}}
 @media(max-height:480px){#board li:nth-child(n+5){display:none}#menu form{margin-top:0}#end{bottom:20px}.pad #duck{bottom:204px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
@@ -114,15 +132,24 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 <body>
 <canvas id="view" aria-label="ساحة اللعب"></canvas>
 <section id="menu"><form autocomplete="off">
-  <div><h1>حرب المكتب</h1><p class="rule">احدف أدوات المكتب على زمايلك واتفادى اللي جاي عليك. اللي يتخبط يخرج، وآخر واحد واقف يكسب الجولة.</p></div>
-  <div><label class="lab" for="name">اسمك</label><input id="name" maxlength="18" placeholder="اكتب اسمك"></div>
-  <fieldset><legend>هتلعب بمين</legend><div id="chars"></div></fieldset>
+  <div class="top"><h1>حرب المكتب</h1><p class="rule">احدف أدوات المكتب على زمايلك واتفادى اللي جاي عليك. اللي يتخبط يخرج، وآخر واحد واقف يكسب الجولة.</p></div>
+  <div id="card">
+  <div class="two"><div><label class="lab" for="name">اسمك</label><input id="name" maxlength="18" placeholder="اكتب اسمك"></div><div><label class="lab" for="dept">القسم</label><select id="dept"></select></div></div>
+  <p id="need" role="alert" hidden>اكتب اسمك الأول عشان زمايلك يعرفوك</p>
+  <div class="mk"><div id="sex" class="seg"></div><button id="dice" type="button">شكل عشوائي</button></div>
+  <div id="tabs"></div><div id="edbody"></div>
+  <button id="next">خلصت، يلا</button>
+  </div>
+  <div id="lobby" hidden>
+  <div class="who"><b id="who"></b><span id="whoDept"></span><button id="edit" type="button">عدّل شكلك</button></div>
   <fieldset><legend>الدور (كل دور غرفة لعب منفصلة)</legend><div id="floors" class="seg"></div></fieldset>
   <div class="two"><fieldset><legend>موظفين كمبيوتر</legend><div id="bots" class="seg"></div></fieldset><fieldset><legend>خبطات قبل الخروج</legend><div id="lives" class="seg"></div></fieldset></div>
   <button id="go" disabled>بنفتح المكتب...</button>
   <div class="inv"><p id="live">بنجهز الاتصال...</p><claude-share></claude-share></div>
+  </div>
   <p class="credit">الشخصيات: Microsoft Rocketbox (رخصة MIT)</p>
 </form></section>
+<div id="wait" role="status" hidden>بنركّب شكلك...</div>
 <div class="hud">
   <div id="lock"></div><div id="cross"></div><div id="threat"></div><div id="hurt"></div>
   <div id="top"><div id="time">—</div><div id="net"></div></div>
@@ -568,6 +595,131 @@ function segHit(a, b, skip) { // first t in 0..1 where the segment meets a box
   }
   return best;
 }
+/* ---------- build-your-own avatar ----------
+   A head and an outfit from different bodies share one skeleton; colours, beard and glasses are made on the spot.
+   An avatar is a short list of numbers, which is all that travels to the other players. */
+const AV = {
+  heads: [['bm06', 'm07', 'm08', 'bm01', 'bm03', 'm02', 'bm05', 'm16', 'm17', 'm13', 'm14', 'm03', 'bm07'], ['f06', 'bf04', 'f02', 'f07', 'f09', 'f14', 'f15', 'bf01', 'bf02', 'f11']],
+  bodies: [['bm06', 'bm07', 'm08', 'm14', 'm02', 'm13', 'm07', 'm03', 'bm01', 'bm05', 'm16'], ['f06', 'bf01', 'f14', 'bf02', 'f09', 'bf04', 'f02', 'f15', 'f07', 'f11']],
+  skin: ['#e0b496', '#d3a07c', '#c18b65', '#a97350', '#8d5b3c', '#74482f', '#4f3122'],
+  hair: [null, '#15110f', '#35231a', '#5e3d26', '#81552f', '#a98a5e', '#8c8a88', '#dcdad6'],
+  scarf: [null, '#1b1c20', '#22365c', '#7a2436', '#c9a27e', '#8fa9a0', '#c98f9b', '#5a4a78'],
+  beard: ['من غير', 'خفيفة', 'شنب', 'سكسوكة', 'كاملة'], glasses: ['من غير', 'مستطيلة', 'مدوّرة', 'شمس'],
+  cloth: [null, '#f3f3f0', '#1f2125', '#6f757b', '#23406f', '#6d9bc9', '#7a2230', '#2f6146', '#c9a66b', '#b5562f', '#6b5490', '#d58c9c'],
+  height: [.93, .965, 1, 1.035, 1.07], build: [.91, 1, 1.09, 1.18],
+};
+const DEPTS = [['الحسابات', '#1f5a8c'], ['المبيعات', '#a5382b'], ['المشتريات', '#2c6b4f'], ['شئون العاملين', '#5b4a86'], ['الدعم الفني', '#1f7a8c'], ['التسويق', '#b3542a'], ['المتابعة', '#4f6b2c'], ['الأرشيف', '#6b5a3a'], ['البوفيه', '#8c3a5e'], ['الإدارة', '#24434d']];
+// order: sex, head, skin, hair colour, beard, glasses, outfit, top colour, bottom colour, height, build
+const avLimits = s => [2, AV.heads[s].length, AV.skin.length + 1, AV.hair.length, AV.beard.length, AV.glasses.length, AV.bodies[s].length, AV.cloth.length, AV.cloth.length, AV.height.length, AV.build.length];
+function avClean(a) { a = Array.isArray(a) ? a : []; const s = a[0] === 1 ? 1 : 0, L = avLimits(s); const r = L.map((n, i) => { const v = Math.floor(typeof a[i] == 'number' && isFinite(a[i]) ? a[i] : i == 9 ? 2 : i == 10 ? 1 : 0); return Math.max(0, Math.min(n - 1, v)); }); if (s) { r[4] = 0; if (r[1] === 0 && AV.noScarf.includes(AV.bodies[1][r[6]])) r[6] = 0; if (r[1] !== 0 && r[6] === 0) r[6] = 1; } return r; }
+AV.noScarf = [];
+const avRandom = s => avClean(avLimits(s).map((n, i) => i == 0 ? s : i == 9 ? 1 + (Math.random() * 3 | 0) : i == 10 ? (Math.random() * 3 | 0) : i == 5 && Math.random() < .5 ? 0 : Math.random() * n | 0));
+
+const partCache = new Map();
+function loadPart(name) {
+  if (!partCache.has(name)) partCache.set(name, (async () => {
+    const j = await fetch('assets/parts/' + name + '.json').then(r => { if (!r.ok) throw Error(name + ' ' + r.status); return r.json(); }), keep = self.createImageBitmap; let p;
+    try { self.createImageBitmap = undefined; } catch { } try { p = new GLTFLoader().parseAsync(Uint8Array.from(atob(j.glb), x => x.charCodeAt(0)).buffer, ''); } finally { self.createImageBitmap = keep; } return (await p).scene;
+  })().catch(e => { partCache.delete(name); throw e; }));
+  const hit = partCache.get(name); partCache.delete(name); partCache.set(name, hit); // newest last; forget the oldest so browsing every option does not fill a phone's memory
+  while (partCache.size > (TOUCH ? 12 : 30)) { const [k, old] = partCache.entries().next().value; partCache.delete(k); old.then(g => g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); } })).catch(() => { }); }
+  return hit;
+}
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lumOf = (r, g, b) => r * .3 + g * .59 + b * .11, sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+function pixelsOf(img, max = 2048) { const k = Math.min(1, max / img.width), w = img.width * k | 0, h = img.height * k | 0, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h); return { c, g, w, h, im: g.getImageData(0, 0, w, h) }; }
+function median(P, u, v, r = .02) { const l = [[], [], []]; for (let y = Math.floor((v - r) * P.h); y < (v + r) * P.h; y += 2) for (let x = Math.floor((u - r) * P.w); x < (u + r) * P.w; x += 2) { const i = (y * P.w + x) * 4; for (let k = 0; k < 3; k++) l[k].push(P.im.data[i + k]); } return l.map(a => a.sort((x, y) => x - y)[a.length >> 1]); }
+function finish(P, old) { P.g.putImageData(P.im, 0, 0); const t = new THREE.CanvasTexture(P.c); t.colorSpace = old.colorSpace; t.flipY = old.flipY; t.wrapS = old.wrapS; t.wrapT = old.wrapT; t.channel = old.channel; t.anisotropy = 4; return t; }
+
+// what each outfit needs to know: a dark suit over a light shirt, an inner layer of another colour, bare forearms or legs, boots
+const OUTFIT = { bm01: { suit: 1 }, bm03: { suit: 1 }, bm05: { suit: 1 }, bf01: { suit: 1 }, bf04: { suit: 1 }, f09: { suit: 1 }, m07: { inner: 1 }, m03: { inner: 1 }, f07: { inner: 1, boots: 1 }, m08: { arms: 1 }, m16: { arms: 1 }, f02: { legs: 1 }, f11: { legs: 1, boots: 1 }, f15: { legs: 1, boots: 1 } };
+// which part of the body every spot of the outfit texture covers, read from the mesh: 1 hand, 2 foot, 3 leg, 4 arm, 5 trunk
+const MAPN = 512, maps = new Map();
+function bodyMap(id, mesh) {
+  if (maps.has(id)) return maps.get(id); const g = mesh.geometry, uv = g.attributes.uv, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, ix = g.index, out = new Uint8Array(MAPN * MAPN), cls = mesh.skeleton.bones.map(b => /Hand|Finger/.test(b.name) ? 1 : /Foot|Toe/.test(b.name) ? 2 : /Thigh|Calf/.test(b.name) ? 3 : /UpperArm|Forearm/.test(b.name) ? 4 : 5);
+  for (let t = 0; t < ix.count; t += 3) {
+    const v = [0, 1, 2].map(k => ix.getX(t + k)), sum = [0, 0, 0, 0, 0, 0]; for (const q of v) for (let k = 0; k < 4; k++) sum[cls[si.getComponent(q, k)]] += sw.getComponent(q, k); const c = sum.indexOf(Math.max(...sum));
+    const p = v.map(q => [uv.getX(q) * MAPN, uv.getY(q) * MAPN]), [A, B, C] = p, ar2 = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (Math.abs(ar2) < 1e-6) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], C[0]) - 1)), x1 = Math.min(MAPN - 1, Math.ceil(Math.max(A[0], B[0], C[0]) + 1)), y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], C[1]) - 1)), y1 = Math.min(MAPN - 1, Math.ceil(Math.max(A[1], B[1], C[1]) + 1)), e = 1.2 * Math.max(x1 - x0, y1 - y0) / Math.abs(ar2);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x + .5, Y = y + .5, a = ((B[0] - X) * (C[1] - Y) - (B[1] - Y) * (C[0] - X)) / ar2, b = ((C[0] - X) * (A[1] - Y) - (C[1] - Y) * (A[0] - X)) / ar2, d = 1 - a - b; if (a > 0 && b > 0 && d > 0) out[y * MAPN + x] = c; else if (!out[y * MAPN + x] && a > -e && b > -e && d > -e) out[y * MAPN + x] = c; }
+  }
+  maps.set(id, out); return out;
+}
+function paintBody(img, id, sex, a, map) {
+  const P = pixelsOf(img, TOUCH ? 512 : 1024), d = P.im.data, W = P.w, H = P.h, o = OUTFIT[id] || {}, top = AV.cloth[a[7]] && hexRGB(AV.cloth[a[7]]), bot = AV.cloth[a[8]] && hexRGB(AV.cloth[a[8]]), skin = a[2] ? hexRGB(AV.skin[a[2] - 1]) : null;
+  const rs = sex ? median(P, .06, .1) : median(P, .08, .93), rt = sex ? median(P, .41, .62, .025) : median(P, .4, .63, .025), rb = id == 'f06' ? rt : sex ? median(P, .13, o.legs ? .66 : .74, .04) : median(P, .14, .25, .04);
+  const norm = c => { const s = c[0] + c[1] + c[2] + 24; return [(c[0] + 8) / s, (c[1] + 8) / s]; }, ns = norm(rs), nt = norm(rt), ls = lumOf(...rs), lt = lumOf(...rt), lb = lumOf(...rb);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2]; const u = x / W, v = y / H; let part = map[(v * MAPN | 0) * MAPN + (u * MAPN | 0)]; if (!part) continue; if (part == 1 && (sex ? v > .3 : v < .82)) part = 4; // a cuff moves with the hand
+    const side = u < .315 || u > .685, l = lumOf(r, g, b), n = norm([r, g, b]), cs = Math.abs(n[0] - ns[0]) + Math.abs(n[1] - ns[1]), column = side && (sex ? v > .5 : v < .436), chest = sex && id != 'f06' && Math.hypot((u - .5) / .085, (v - .53) / .1) < 1;
+    let ws = 0; if (part == 1) ws = 1 - sm(.06, .11, cs) * .9; else if (part == 4 && o.arms && v > .55 || (part == 3 || part == 2) && o.legs && column || part == 2 && sex && !column) ws = (1 - sm(.05, .09, cs)) * sm(.42, .6, l / ls); else if (chest) ws = (1 - sm(.04, .07, cs)) * sm(.6, .75, l / ls);
+    if (ws > .01 && skin) for (let k = 0; k < 3; k++) d[i + k] += (Math.min(255, [r, g, b][k] * skin[k] / rs[k]) - d[i + k]) * ws;
+    if (ws > .6 || part == 1 || part == 2 && !column) continue; if (column && (part == 3 || part == 2) && o.boots && v > .86) continue; if (!sex && column && v < .028 || o.legs && column && v > .78) continue;
+    const legs = column && (part == 3 || part == 2 || part == 5), t = legs ? bot : top, ref = legs ? lb : lt; if (!t || o.legs && o.boots && id == 'f11' && legs) continue;
+    let w = 1 - ws; if (!legs) { if (o.suit) w *= 1 - sm(1.9, 2.8, (l + 14) / (lt + 14)); if (o.inner) w *= 1 - sm(.045, .1, Math.abs(n[0] - nt[0]) + Math.abs(n[1] - nt[1])); }
+    const q = Math.max(.25, Math.min(1.6, Math.pow((l + 14) / (ref + 14), .85))); for (let k = 0; k < 3; k++) d[i + k] += (Math.min(255, t[k] * q) - d[i + k]) * w;
+  }
+  return P;
+}
+// face layout is the same on every head texture: eyes at v .275, mouth at v .39
+function paintHead(img, id, sex, a) {
+  const P = pixelsOf(img), d = P.im.data, W = P.w, H = P.h, scarf = id == 'f06', skin = a[2] ? hexRGB(AV.skin[a[2] - 1]) : null, rs = median(P, .5, .185, .012).map((v, k) => (v + median(P, .435, .35, .014)[k]) / 2), ls = lumOf(...rs);
+  const pal = scarf ? AV.scarf : AV.hair, hc = pal[a[3]] && hexRGB(pal[a[3]]), rh = scarf ? [225, 225, 225] : id == 'bm07' ? null : median(P, .13, .17, .05), lh = rh ? lumOf(...rh) : 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2]; if (r + g + b < 4) continue; const u = x / W, v = y / H; if (v > .6 && (Math.hypot(u - .265, v - .935) < .095 || !scarf && (u < (id == 'm17' ? .3 : .215) || v > .82 && u < .37))) continue; // teeth and eyeball
+    const l = lumOf(r, g, b), ex = (u - .5) / .155, ey = (v - .33) / .17, face = 1 - sm(.85, 1.15, Math.hypot(ex, ey)), low = sex && v > .64 && u > .72;
+    if (scarf) { const grey = 1 - sm(.06, .13, (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(r, g, b, 1)); if (hc && grey > 0 && face < .6) for (let k = 0; k < 3; k++) d[i + k] += (Math.min(255, hc[k] * Math.pow(l / 225, .9) * 1.06) - d[i + k]) * grey; if (grey > .5 && face < .6) continue; }
+    // skin against hair: hair is darker than the cheek, or (fair and grey hair) of another hue
+    let ws = sm(.4, .68, l / ls); if (!scarf && rh && lh > ls * .6) { const hz = Math.max(sm(.22, .18, v) * (Math.abs(u - .5) > .14 ? 1 : sm(.17, .11, v)), Math.abs(u - .5) > .27 && v < .37 ? 1 : 0); ws *= 1 - hz * .9; } if (low) ws = 0; const brow = Math.abs(v - .243) < .022 && Math.abs(Math.abs(u - .5) - .075) < .06;
+    const eye = Math.hypot((Math.abs(u - .5) - .075) / .042, (v - .285) / .02) < 1, lip = Math.hypot((u - .5) / .055, (v - .4) / .022) < 1;
+    if (hc && rh && !scarf && !eye && (face < .5 || brow)) { const w = (1 - ws) * (brow ? .8 : 1), q = Math.max(.2, Math.min(1.45, Math.pow((l + 10) / (lh + 10), .75))); if (w > .02) for (let k = 0; k < 3; k++) d[i + k] += (Math.min(255, hc[k] * q) - d[i + k]) * w; }
+    if (skin && !low) { const w = eye ? ws * .5 : lip ? .7 : Math.max(ws, face * .85 * (brow ? .3 : 1)); for (let k = 0; k < 3; k++) d[i + k] += (Math.min(255, r * 0 + [r, g, b][k] * skin[k] / rs[k]) - [r, g, b][k]) * w; }
+  }
+  P.g.putImageData(P.im, 0, 0); if (a[4]) beard(P, a[4], hc && !scarf ? hc : rh && lh < ls * .6 ? rh.map(v => v * .8) : [52, 38, 30]); P.im = P.g.getImageData(0, 0, W, H); return P;
+}
+function beard(P, kind, col) {
+  const W = P.w, g = P.g, r = rngOf(17), jaw = new Path2D('M.352 .3 C.352 .39 .385 .455 .43 .49 C.465 .515 .535 .515 .57 .49 C.615 .455 .648 .39 .648 .3 L.632 .3 C.628 .345 .61 .37 .585 .378 C.56 .372 .535 .365 .5 .366 C.465 .365 .44 .372 .415 .378 C.39 .37 .372 .345 .368 .3 Z'), tash = new Path2D('M.5 .366 C.47 .362 .447 .378 .436 .4 C.455 .394 .478 .388 .5 .388 C.522 .388 .545 .394 .564 .4 C.553 .378 .53 .362 .5 .366 Z'), goat = new Path2D('M.436 .385 C.432 .43 .445 .485 .47 .497 C.49 .503 .51 .503 .53 .497 C.555 .485 .568 .43 .564 .385 C.555 .376 .53 .364 .5 .366 C.47 .364 .445 .376 .436 .385 Z');
+  const m = canvas(256, 256, c => { c.filter = 'blur(3.2px)'; c.scale(256, 256); c.fillStyle = '#000'; c.fill(kind == 2 ? tash : kind == 3 ? goat : jaw); if (kind == 1 || kind == 4) c.fill(tash); c.filter = 'blur(1.6px)'; c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.ellipse(.5, .403, .047, .0135, 0, 0, 7); c.fill(); if (kind == 3 || kind == 4) { c.beginPath(); c.ellipse(.462, .43, .01, .008, 0, 0, 7); c.ellipse(.538, .43, .01, .008, 0, 0, 7); c.fill(); } }), md = m.getContext('2d').getImageData(0, 0, 256, 256).data;
+  const k = `${col.map(v => v | 0).join()}`, soft = kind == 1; g.save(); g.globalAlpha = soft ? .3 : .62; const tint = canvas(256, 256, c => { c.drawImage(m, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = `rgb(${k})`; c.fillRect(0, 0, 256, 256); }); g.drawImage(tint, 0, 0, W, W); g.globalAlpha = 1; g.lineWidth = W / 1024 * (soft ? .8 : 1.1);
+  for (let n = 0; n < (soft ? 5200 : 15000); n++) { const u = .34 + r() * .32, v = .28 + r() * .24, al = md[((v * 256 | 0) * 256 + (u * 256 | 0)) * 4 + 3] / 255; if (r() > al) continue; const len = (soft ? 2.2 : 7) * W / 1024, an = Math.PI / 2 + (u - .5) * 3 + (r() - .5) * .7, x = u * W, y = v * W, f = .55 + r() * .75; g.strokeStyle = `rgba(${col.map(c => Math.min(255, c * f) | 0).join()},${soft ? .5 : .6})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * len, y + Math.sin(an) * len); g.stroke(); } g.restore();
+}
+function paintCards(img, a) { // loose hair strands and lashes, drawn with transparency
+  const hc = AV.hair[a[3]]; if (!hc) return null; const P = pixelsOf(img), d = P.im.data, c = hexRGB(hc); let s = 0, n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 128) { s += lumOf(d[i], d[i + 1], d[i + 2]); n++; } const m = n ? s / n : 60;
+  for (let i = 0; i < d.length; i += 4) { const q = Math.max(.2, Math.min(2, Math.pow((lumOf(d[i], d[i + 1], d[i + 2]) + 10) / (m + 10), .8))); for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, c[k] * q); } return P;
+}
+function makeGlasses(kind) {
+  const g = new THREE.Group(), frame = new THREE.MeshStandardMaterial({ color: kind == 2 ? '#b9a06a' : '#17181b', metalness: kind == 2 ? .9 : .1, roughness: .3 }), lens = new THREE.MeshPhysicalMaterial({ color: kind == 3 ? '#0e1114' : '#e9f3f5', transparent: true, opacity: kind == 3 ? .9 : .13, roughness: .04, depthWrite: false, side: THREE.DoubleSide }); lens.userData.own = frame.userData.own = true;
+  const w = kind == 2 ? .021 : kind == 3 ? .027 : .0245, h = kind == 2 ? .021 : kind == 3 ? .021 : .0155, R = kind == 2 ? .021 : kind == 3 ? .012 : .006, th = kind == 2 ? .001 : .0018, X = .0315;
+  const shape = k => { const s = new THREE.Shape(), a = w + k, b = h + k, r = Math.min(R + k, a, b); s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.absarc(a - r, -b + r, r, -Math.PI / 2, 0); s.lineTo(a, b - r); s.absarc(a - r, b - r, r, 0, Math.PI / 2); s.lineTo(-a + r, b); s.absarc(-a + r, b - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5); return s; };
+  for (const s of [-1, 1]) { const o = shape(th); o.holes.push(shape(0)); const f = new THREE.Mesh(new THREE.ExtrudeGeometry(o, { depth: .0025, bevelEnabled: false, curveSegments: 10 }), frame), q = new THREE.Mesh(new THREE.ShapeGeometry(shape(0), 10), lens); f.position.x = q.position.x = s * X; q.position.z = .001; q.userData.noAO = true; g.add(f, q); const t = new THREE.Mesh(rb(.0022, .0035, .115, .001), frame); t.position.set(s * (X + w + .006), h * .45, -.055); t.rotation.y = s * .04; const j = new THREE.Mesh(rb(.008, .0035, .0025, .001), frame); j.position.set(s * (X + w + .002), h * .45, 0); g.add(t, j); }
+  const br = new THREE.Mesh(rb(2 * (X - w) + .002, .0028, .0025, .001), frame); br.position.y = h * .3; g.add(br); return g;
+}
+/* one finished body, ready for Person */
+async function buildAvatar(a) {
+  a = avClean(a); const sex = a[0], hid = AV.heads[sex][a[1]], bid = AV.bodies[sex][a[6]], [hs, bs] = await Promise.all([loadPart(hid + '_head'), loadPart(bid + '_body')]), body = cloneSkinned(bs), own = [];
+  const mats = (root, f) => root.traverse(o => { if (o.isSkinnedMesh) { o.material = o.material.clone(); own.push(o.material); f(o); o.material.normalScale?.set(.9, -.9); o.material.envMapIntensity = .9; o.castShadow = quality == 'high'; o.receiveShadow = true; o.frustumCulled = false; } });
+  mats(body, o => { if (a[2] || a[7] || a[8]) { const old = o.material.map; o.material.map = finish(paintBody(old.image, bid, sex, a, bodyMap(bid, o)), old); own.push(o.material.map); } });
+  body.updateMatrixWorld(true); const bones = {}; body.traverse(o => { if (/^Bip01/.test(o.name)) bones[o.name] = o; });
+  // hang the other head on this skeleton; face joints follow the head bone, which is exact at rest
+  const heads = []; hs.updateMatrixWorld(true); hs.traverse(o => { if (o.isSkinnedMesh) heads.push(o); });
+  for (const h of heads) {
+    const src = h.skeleton, iH = src.bones.findIndex(b => b.name == 'Bip01_Head'), nb = [], inv = []; const headInv = iH >= 0 ? src.boneInverses[iH] : null;
+    src.bones.forEach((b, i) => { const face = !bones[b.name] || (() => { for (let p = b.parent; p; p = p.parent) if (p.name == 'Bip01_Head') return true; return false; })(); nb.push(face ? bones.Bip01_Head : bones[b.name]); inv.push((face && headInv ? headInv : src.boneInverses[i]).clone()); });
+    const m = new THREE.SkinnedMesh(h.geometry, h.material); m.name = h.material.name; body.add(m); m.position.copy(h.position); m.quaternion.copy(h.quaternion); m.scale.copy(h.scale); m.bind(new THREE.Skeleton(nb, inv), h.bindMatrix);
+  }
+  mats(body, o => { const old = o.material.map; if (o.name == 'head' && (a[2] || a[3] || a[4])) o.material.map = finish(paintHead(old.image, hid, sex, a), old); else if (o.name == 'opacity' && hid != 'f06') { const P = paintCards(old.image, a); if (P) o.material.map = finish(P, old); } else if (o.name == 'opacity' && AV.scarf[a[3]]) o.material.color.set(AV.scarf[a[3]]); else if (o.name == 'glasses') { o.visible = !a[5]; return; } if (o.material.map !== old) own.push(o.material.map); });
+  if (hid != 'f06') { // a plain neck and upper chest under the collar, so no gap shows between a head and another body's clothes
+    const map = heads.length && body.getObjectByName('head').material.map.image, c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(map, map.width * .47, map.height * .55, map.width * .06, map.height * .03, 0, 0, 1, 1); const [r, gg, b] = g.getImageData(0, 0, 1, 1).data;
+    const geo = new THREE.LatheGeometry([[.001, .05], [.04, .045], [.045, 0], [.05, -.03], [.068, -.055], [.085, -.085], [.088, -.14], [.001, -.16]].map(q => new THREE.Vector2(...q)).reverse(), 24), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(r / 255, gg / 255, b / 255, THREE.SRGBColorSpace), roughness: .7 })); own.push(geo, m.material);
+    const N = bones.Bip01_Neck, at = N.getWorldPosition(new THREE.Vector3()); at.z += AV.plug?.[1] ?? .006; at.y += AV.plug?.[0] ?? .02; m.scale.set(sex ? .95 : 1.13, 1, sex ? .78 : .92); m.position.copy(N.worldToLocal(at)); m.quaternion.copy(N.getWorldQuaternion(new THREE.Quaternion()).invert()); m.name = 'plug'; N.add(m);
+  }
+  if (a[5]) { const eyes = ['Bip01_LEye', 'Bip01_REye'].map(n => { const h = hs.getObjectByName(n), H = hs.getObjectByName('Bip01_Head'); return H.worldToLocal(h.getWorldPosition(new THREE.Vector3())); }), g = makeGlasses(a[5]), mid = eyes[0].clone().add(eyes[1]).multiplyScalar(.5); const inv = hs.getObjectByName('Bip01_Head').getWorldQuaternion(new THREE.Quaternion()).invert(); g.quaternion.copy(inv); g.position.copy(mid).add(new THREE.Vector3(0, -.004, .026).applyQuaternion(inv)); bones.Bip01_Head.add(g); g.traverse(o => { if (o.isMesh) { own.push(o.material, o.geometry); } }); }
+  if (hid == 'f06' && bid != 'f06') for (const o of body.children) if (o.name == 'head' || o.name == 'opacity') { // the scarf was cut for one dress: give it room over the others, away from the face
+    const g = o.geometry = o.geometry.clone(), p = g.attributes.position, n = g.attributes.normal, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, onHead = o.skeleton.bones.map(b => b === bones.Bip01_Head); own.push(g);
+    for (let i = 0; i < p.count; i++) { let k = 0; for (let q = 0; q < 4; q++) if (!onHead[si.getComponent(i, q)]) k += sw.getComponent(i, q); k *= .02; p.setXYZ(i, p.getX(i) + n.getX(i) * k, p.getY(i) + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k); }
+  }
+  const wide = AV.build[a[10]], tall = AV.height[a[9]]; body.scale.set(tall * wide, tall, tall * wide); bones.Bip01_Head.scale.set(1, 1 / wide, 1 / wide); body.userData.own = own; body.userData.sex = sex; body.userData.key = a.join(); return body;
+}
+function freeAvatar(b) { b.removeFromParent(); b.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); for (const x of b.userData.own || []) x.dispose(); }
 /* ---------- people: skinned models with a small pose blender ---------- */
 const CHARS = [
   { id: 'accountant', ar: 'سيد من الحسابات', g: 'm' }, { id: 'hr', ar: 'هبة شئون العاملين', g: 'f' }, { id: 'manager', ar: 'الأستاذ رفعت المدير', g: 'm' },
@@ -599,12 +751,19 @@ const sampleY = (c, t) => { const f = (t * c.fps) % c.n, a = Math.floor(f); retu
 let blobGeo, blobMat;
 function blobShadow(w = .95) { if (!blobGeo) { blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); blobMat = new THREE.MeshBasicMaterial({ map: tex(canvas(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(.5, 'rgba(0,0,0,.3)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), { repeat: false }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); } const m = new THREE.Mesh(blobGeo, blobMat); m.scale.set(w, 1, w); m.position.y = .01; m.renderOrder = 1; m.userData.noAO = true; m.userData.blob = true; return m; }
 class Person {
-  constructor(scene) { this.root = new THREE.Group(); scene.add(this.root); this.scene = scene; this.char = -1; this.w = { move: 0, run: 0, crouch: 0, cheer: 0 }; this.phase = Math.random(); this.blob = blobShadow(); this.root.add(this.blob); this.t = Math.random() * 3; this.legYaw = 0; this.arm = 0; this.rel = 9; this.fall = 0; this.fallDir = 1; this.flinch = 0; this.heldId = -1; }
+  constructor(scene) { this.root = new THREE.Group(); scene.add(this.root); this.scene = scene; this.char = -1; this.w = { move: 0, run: 0, crouch: 0, cheer: 0 }; this.phase = Math.random(); this.blob = blobShadow(); this.root.add(this.blob); this.t = Math.random() * 3; this.legYaw = 0; this.arm = 0; this.rel = 9; this.fall = 0; this.fallDir = 1; this.flinch = 0; this.heldId = -1; this.tok = 0; this.key = ''; }
+  setAvatar(av) { // builds in the background and swaps when ready, so the old look stays until then
+    if (this.av === av) return; this.av = av; const key = av.join(); if (this.key === key) return; this.key = key; const n = ++this.tok; this.char = -1;
+    this.wait = buildAvatar(av).then(b => { if (n !== this.tok || this.gone) { freeAvatar(b); return; } this.setBody(b, av[0] ? 'f' : 'm'); }).catch(e => { console.warn('avatar', e); if (n === this.tok && !this.body && !this.gone) { this.setChar(av[0] ? 1 : 0); this.key = ''; } });
+  }
+  setBody(b, g) {
+    if (this.body) { this.body.removeFromParent(); if (this.body.userData.own) freeAvatar(this.body); } this.body = b; this.root.add(b); this.b = {}; b.traverse(o => { if (o.isMesh) o.castShadow = quality == 'high'; if (o.isBone || /^Bip01/.test(o.name)) this.b[o.name] = o; });
+    this.g = g; this.hip = this.b.Bip01; this.restY = this.hip.position.y; this.heldId = -1; this.held = null;
+    const c = clips[g + '_idle']; this.list = c.bones.filter(n => this.b[n]).map(n => ({ o: this.b[n], i: c.idx[n], run: clips[g + '_run'].idx[n], walk: clips[g + '_walk'].idx[n], crouch: clips[g + '_crouch'].idx[n], cheer: clips[g + '_cheer'].idx[n] }));
+  }
+  adopt(o) { if (!o.body?.userData.own) return; const b = o.body; o.body = null; o.key = ''; o.av = null; o.tok++; this.setBody(b, b.userData.sex ? 'f' : 'm'); this.key = b.userData.key; }
   setChar(i) {
-    i = models[i] ? i : +Object.keys(models)[0]; if (this.char === i || !models[i] || !clips) return; this.char = i; if (this.body) this.root.remove(this.body);
-    this.body = cloneSkinned(models[i]); this.root.add(this.body); this.b = {}; this.body.traverse(o => { if (o.isMesh) o.castShadow = quality == 'high'; if (o.isBone || /^Bip01/.test(o.name)) this.b[o.name] = o; });
-    this.g = CHARS[i].g; this.hip = this.b.Bip01; this.restY = this.hip.position.y; this.heldId = -1; this.held = null;
-    const c = clips[this.g + '_idle']; this.list = c.bones.filter(n => this.b[n]).map(n => ({ o: this.b[n], i: c.idx[n], run: clips[this.g + '_run'].idx[n], walk: clips[this.g + '_walk'].idx[n], crouch: clips[this.g + '_crouch'].idx[n], cheer: clips[this.g + '_cheer'].idx[n] }));
+    i = models[i] ? i : +Object.keys(models)[0]; if (this.char === i || !models[i] || !clips) return; this.char = i; this.setBody(cloneSkinned(models[i]), CHARS[i].g);
   }
   hold(id) { if (this.heldId === id || !this.b) return; this.heldId = id; if (this.held) this.held.removeFromParent(); this.held = null; if (id < 0) return; const it = ITEMS[id]; this.held = new THREE.Mesh(it.geo, it.mat); this.held.castShadow = quality == 'high'; this.held.position.set(.1, .035, 0); this.b.Bip01_R_Hand?.add(this.held); }
   worldRot(bone, axis, ang) { // rotate a bone about a direction given in body space
@@ -612,7 +771,7 @@ class Person {
   }
   // s: {x,z,yaw,pitch,vx,vz,crouch,charge(0..1),alive,cheer}
   update(dt, s) {
-    this.setChar(s.char); if (!this.body) return; this.t += dt; const W = this.w, ease = (k, v, r = 10) => W[k] += (v - W[k]) * Math.min(1, dt * r);
+    if (s.av && clips) this.setAvatar(s.av); else if (!s.av) this.setChar(s.char); this.root.position.set(s.x, 0, s.z); if (!this.body) return; this.t += dt; const W = this.w, ease = (k, v, r = 10) => W[k] += (v - W[k]) * Math.min(1, dt * r);
     const sp = Math.hypot(s.vx, s.vz), f = -Math.sin(s.yaw) * s.vx - Math.cos(s.yaw) * s.vz, side = -Math.cos(s.yaw) * s.vx + Math.sin(s.yaw) * s.vz; // side > 0 = left
     ease('move', s.alive ? Math.min(1, sp / 1.1) : 0); ease('run', sp > 2.4 ? 1 : 0, 7); ease('crouch', s.crouch && s.alive ? 1 : 0, 12); ease('cheer', s.cheer && s.alive ? 1 : 0, 5);
     let ang = 0, dir = 1; if (sp > .4) { ang = Math.atan2(side, f); if (Math.abs(ang) > 1.9) { dir = -1; ang = ang > 0 ? ang - Math.PI : ang + Math.PI; } } this.legYaw += (ang - this.legYaw) * Math.min(1, dt * 9);
@@ -647,11 +806,11 @@ class Person {
     if (this.held) { const sc = this.body.scale.x || 1; this.held.scale.setScalar(1 / sc); this.held.visible = s.alive && this.rel > .3 && W.cheer < .4; }
   }
   throwAnim(st = 'over') { this.rel = 0; this.arm = 0; this.style = st; }
-  dispose() { this.scene.remove(this.root); this.tag?.removeFromParent(); }
+  dispose() { this.gone = true; if (this.body?.userData.own) freeAvatar(this.body); this.scene.remove(this.root); this.tag?.removeFromParent(); }
 }
-function nameTag(name, color) {
-  const c = canvas(512, 112, (g, w, h) => { g.font = `700 46px ${FONT}`; g.direction = 'rtl'; const tw = Math.min(480, g.measureText(name).width + 48); g.fillStyle = 'rgba(16,28,34,.72)'; g.beginPath(); g.roundRect((w - tw) / 2, 14, tw, 84, 14); g.fill(); g.fillStyle = color; g.fillRect((w - tw) / 2 + 18, 88, tw - 36, 5); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 56, 440); });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c, { repeat: false }), depthWrite: false, toneMapped: false })); s.scale.set(.92, .2, 1); s.renderOrder = 6; s.userData.noAO = true; return s;
+function nameTag(name, color, dept) {
+  const c = canvas(512, dept ? 164 : 112, (g, w, h) => { g.font = `700 46px ${FONT}`; g.direction = 'rtl'; const tw = Math.min(480, g.measureText(name).width + 48); g.fillStyle = 'rgba(16,28,34,.72)'; g.beginPath(); g.roundRect((w - tw) / 2, 14, tw, 84, 14); g.fill(); g.fillStyle = color; g.fillRect((w - tw) / 2 + 18, 88, tw - 36, 5); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 56, 440); if (dept) { g.font = `500 32px ${FONT}`; const dw = g.measureText(dept[0]).width + 36; g.fillStyle = dept[1]; g.beginPath(); g.roundRect((w - dw) / 2, 104, dw, 50, 8); g.fill(); g.fillStyle = '#fff'; g.fillText(dept[0], w / 2, 130, 420); } });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c, { repeat: false }), depthWrite: false, toneMapped: false })); s.scale.set(.92, dept ? .295 : .2, 1); if (dept) s.center.set(.5, .34); s.renderOrder = 6; s.userData.noAO = true; return s;
 }
 /* ---------- synthesised sound ---------- */
 const Snd = {
@@ -697,7 +856,7 @@ const Net = {
 /* ---------- rules, projectiles, bots ---------- */
 const COLORS = ['#e4572e', '#2f8f83', '#d8a020', '#4a7fd0', '#b0488f', '#6f9a3a', '#c06a3a', '#6a6fd0'];
 const ents = new Map(), shots = [], events = { t: [], h: [], p: [] }, seen = new Map(); let seq = 1;
-const G = { r: 0, ph: 'w', u: 0, w: {}, win: null, L: 1 }, opt = { name: '', char: 0, floor: 1, bots: 4, lives: 1 };
+const G = { r: 0, ph: 'w', u: 0, w: {}, win: null, L: 1 }, opt = { name: '', dept: 0, av: null, floor: 1, bots: 4, lives: 1 };
 const PLAY = 100, GOAL = 5; let me = null, scene, spectate = null, lastHost = null, hostSince = 0;
 const r2 = v => Math.round(v * 100) / 100, hash = s => { let h = 0; for (const c of s) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h); };
 const isHost = () => Net.host() === Net.id;
@@ -709,7 +868,7 @@ function ent(id, kind) {
   e.person = new Person(scene); ents.set(id, e); return e;
 }
 function drop(id) { const e = ents.get(id); if (!e) return; e.person.dispose(); ents.delete(id); if (spectate === e) spectate = null; }
-function setName(e, n) { if (e.name === n) return; e.name = n; if (e.tag) { e.tag.material.map.dispose(); e.tag.material.dispose(); e.tag.removeFromParent(); } if (e.kind != 'me') { e.tag = nameTag(n, e.color); e.person.tag = e.tag; scene.add(e.tag); } UI.dirty = true; }
+function setName(e, n, dept) { if (e.name === n && e.dept === dept) return; e.name = n; e.dept = dept; if (e.tag) { e.tag.material.map.dispose(); e.tag.material.dispose(); e.tag.removeFromParent(); } if (e.kind != 'me') { e.tag = nameTag(n, e.color, DEPTS[dept]); e.person.tag = e.tag; scene.add(e.tag); } UI.dirty = true; }
 
 /* throwing */
 const pull = (it, sp) => 9.8 * (1 - it.glide * Math.min(1, sp * sp / 120)); // gravity left after glide
@@ -819,7 +978,7 @@ function findPath(a, b) {
   if (from[g] < 0) return null; const out = []; for (let c = g, i = 0; i < 400; i++) { out.push({ x: -W2 + (c % NX + .5) * .5, z: -D2 + ((c / NX | 0) + .5) * .5 }); if (c === s) break; c = from[c]; } return out;
 }
 function syncBots() {
-  const want = Math.min(BN, opt.bots), used = new Set([...ents.values()].filter(e => e.kind != 'bot').map(e => e.char)), free = CHARS.map((_, i) => i).filter(i => !used.has(i)); for (let i = 0; i < 6; i++) if (!free.includes(i)) free.push(i);
+  const want = Math.min(BN, opt.bots), free = CHARS.map((_, i) => i);
   for (let i = 0; i < BN; i++) { const id = 'b' + i; if (i < want) { if (!ents.has(id)) { const e = ent(id, 'bot'); e.char = free[i % free.length]; setName(e, CHARS[e.char].ar); e.active = -1; const s = spawns[(i * 5 + 2) % spawns.length]; e.x = s[0]; e.z = s[1]; e.skill = .75 + (i * .37 % 1) * .5; e.cool = 2; } } else drop(id); }
 }
 const eye = (e, h = 1.5) => ({ x: e.x, y: e.crouch ? Math.min(h, .95) : h, z: e.z });
@@ -842,7 +1001,7 @@ function botTick(e, dt) {
 
 /* what we publish, and what we take in */
 function makeState() {
-  const s = { v: 1, f: Net.floor, n: opt.name.slice(0, 18), k: opt.char, j: Net.joined, s: [r2(me.x), r2(me.z), r2(me.yaw % 6.2832), r2(me.pitch), (me.alive ? 1 : 0) | (me.crouch ? 2 : 0), me.lives, me.active, r2(me.charge), me.held, r2(me.vx), r2(me.vz)], t: events.t, h: events.h, p: events.p, g: null, b: null };
+  const s = { v: 1, f: Net.floor, n: opt.name.slice(0, 18), a: opt.av, d: opt.dept, j: Net.joined, s: [r2(me.x), r2(me.z), r2(me.yaw % 6.2832), r2(me.pitch), (me.alive ? 1 : 0) | (me.crouch ? 2 : 0), me.lives, me.active, r2(me.charge), me.held, r2(me.vx), r2(me.vz)], t: events.t, h: events.h, p: events.p, g: null, b: null };
   if (isHost()) { s.g = { r: G.r, ph: G.ph, u: Math.round(G.u * 10) / 10, w: G.w, win: G.win === Net.id ? '' : G.win, L: G.L, hw: 1 }; s.b = [...ents.values()].filter(e => e.kind == 'bot').map(e => [e.id, r2(e.x), r2(e.z), r2(e.yaw % 6.2832), 0, (e.alive ? 1 : 0) | (e.crouch ? 2 : 0), e.lives, e.active, r2(e.charge), e.held, r2(e.vx), r2(e.vz), e.char]); }
   return s;
 }
@@ -851,7 +1010,7 @@ function readPeers() {
   const hostId = Net.host();
   if (hostId !== lastHost) { lastHost = hostId; hostSince = performance.now(); if (hostId === Net.id) for (const e of ents.values()) if (e.kind == 'bot') { e.goal = null; e.path = null; } }
   for (const [id, d] of Net.peers) {
-    const e = ent(id, 'peer'); e.char = num(d.k, 0, CHARS.length - 1) | 0; setName(e, (typeof d.n == 'string' && d.n.trim().slice(0, 18)) || 'زميل'); if (e.src !== d) { e.src = d; takeS(e, d.s); }
+    const e = ent(id, 'peer'); if (e.src !== d && (!e.av || performance.now() - e.avAt > 3000)) { const a = avClean(d.a); if (e.av?.join() !== a.join()) { e.av = a; e.avAt = performance.now(); } } setName(e, (typeof d.n == 'string' && d.n.trim().slice(0, 18)) || 'زميل', num(d.d, 0, DEPTS.length - 1) | 0); if (e.src !== d) { e.src = d; takeS(e, d.s); }
     const idOf = k => k === '' ? id : k === Net.id ? me?.id : k, first = !seen.has(id); if (first) { seen.set(id, 0); UI.dirty = true; } const mark = seen.get(id); let top = mark;
     const fresh = l => (Array.isArray(l) ? l : []).filter(a => Array.isArray(a) && num(a[0], 0, 1e9) > mark && (top = Math.max(top, a[0]), !first));
     for (const a of fresh(d.t)) { const o = new THREE.Vector3(num(a[3], -W2, W2), num(a[4], 0, CEIL), num(a[5], -D2, D2)), v = new THREE.Vector3(num(a[6], -25, 25), num(a[7], -25, 25), num(a[8], -25, 25)); const w = ents.get(idOf(a[2])); if (w && w.kind != 'me' && shots.length < 60) launch(w, num(a[1], 0, ITEMS.length - 1) | 0, o, v, false); }
@@ -877,7 +1036,7 @@ const UI = {
   hurt(by, item) { const h = $('#hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); this.say(me.alive ? 'اتخبطت!' : 'خسرت الجولة', `${by ? by.name : 'حد'} لبّسك ${ITEMS[item].ar}`, 2600); },
   scored(e) { const c = $('#cross'); c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); Snd.tone(null, { f: 1250, a: .18, d: .12, type: 'triangle' }); if (G.ph == 'p') this.say('', ''); },
   inv() { const b = $('#inv'); b.replaceChildren(...[0, ...inv].map((it, i) => { const d = el('button', i === sel ? 'on' : ''); const im = el('img'); im.src = this.icons[it] || ''; im.alt = ''; d.append(im, el('span', '', ITEMS[it].ar)); d.onpointerdown = e => { e.stopPropagation(); sel = i; UI.inv(); }; return d; })); },
-  end(w) { const e = $('#end'); if (w === undefined) { e.hidden = true; return; } e.hidden = false; const n = w ? G.w[w.kind == 'me' ? Net.id : w.id] || 0 : 0, champ = n >= GOAL; e.className = champ ? 'champ' : ''; $('#end h2').textContent = !w ? 'تعادل' : champ ? 'موظف الشهر' : w.kind == 'me' ? 'كسبت الجولة' : w.name + ' كسب الجولة'; $('#end p').textContent = !w ? 'محدش فضل واقف لوحده' : champ ? `${w.kind == 'me' ? opt.name || 'أنت' : w.name} وصل ${ar(GOAL)} جولات` : `${ar(n)} من ${ar(GOAL)} جولات`; const im = $('#end img'); im.hidden = !w; if (w) im.src = this.faces?.[w.char] || ''; },
+  end(w) { const e = $('#end'); if (w === undefined) { e.hidden = true; return; } e.hidden = false; const n = w ? G.w[w.kind == 'me' ? Net.id : w.id] || 0 : 0, champ = n >= GOAL; e.className = champ ? 'champ' : ''; $('#end h2').textContent = !w ? 'تعادل' : champ ? 'موظف الشهر' : w.kind == 'me' ? 'كسبت الجولة' : w.name + ' كسب الجولة'; $('#end p').textContent = !w ? 'محدش فضل واقف لوحده' : champ ? `${w.kind == 'me' ? opt.name || 'أنت' : w.name} وصل ${ar(GOAL)} جولات` : `${ar(n)} من ${ar(GOAL)} جولات`; const im = $('#end img'); im.hidden = !w; if (w) im.src = portrait(w); },
   tick() {
     if (this.dirty) { this.dirty = false; this.board(); } const t = $('#time'), u = Math.max(0, Math.ceil(G.u)); const s = G.ph == 'p' ? ar(u / 60 | 0) + ':' + ar(String(u % 60).padStart(2, '0')) : G.ph == 'w' ? '—' : ar(u); if (t.textContent !== s) { t.textContent = s; if (G.ph == 'c') { if (u > 0 && u < 4) { this.say(ar(u), 'اجري على مكتب والقط حاجة'); Snd.beep(); } } }
     if (G.ph == 'c' && this.lp != 'c' && me?.alive) this.say('الجولة ' + ar(G.r), 'استعد'); if (G.ph == 'p' && this.lp == 'c') { this.say('احدف!', '', 900); Snd.beep(true); } if (G.ph == 'w' && this.lp != 'w') this.say('مستنيين زمايلك', 'ابعت لهم لينك اللعبة، أو اخرج وشغّل موظفين الكمبيوتر'); if (G.ph == 'p' && this.lp == 'w') this.say(''); this.lp = G.ph;
@@ -886,6 +1045,41 @@ const UI = {
   },
   threat(v) { const a = $('#threat'); if (v == null) { a.style.opacity = 0; return; } a.style.opacity = 1; a.style.transform = `translate(-50%,-50%) rotate(${v}rad)`; },
 };
+/* ---------- the employee card: name, department and a figure built piece by piece ---------- */
+let doll = null, dollTurn = 0, edTab = 'face', menuFace = 0, menuBox = null, menuTick = 0, dollBusy = 0;
+const DOLL = { x: 0, z: 5.4 }, TABS = [['face', 'الوش'], ['hair', 'الشعر'], ['extra', 'الدقن والنضارة'], ['cloth', 'اللبس'], ['body', 'الجسم']];
+const CLOTH_AR = ['زي ما هو', 'أبيض', 'أسود', 'رمادي', 'كحلي', 'لبني', 'نبيتي', 'أخضر', 'بيج', 'برتقالي', 'بنفسجي', 'وردي'], HAIR_AR = ['زي ما هو', 'أسود', 'بني غامق', 'بني', 'بني فاتح', 'أشقر', 'رمادي', 'أبيض'], SCARF_AR = ['أبيض', 'أسود', 'كحلي', 'نبيتي', 'بيج', 'أخضر فاتح', 'وردي', 'بنفسجي'], SKIN_AR = ['زي ما هي', 'فاتحة', 'قمحي فاتح', 'قمحي', 'أسمر فاتح', 'أسمر', 'أسمر غامق', 'غامقة جدا'];
+function setPart(i, v) {
+  const a = [...opt.av]; a[i] = v; if (i == 0) { a[1] = v ? 1 : 0; a[3] = a[4] = 0; a[6] = v ? 1 : 0; }
+  if (i == 1 && a[0]) { if ((v === 0) !== (opt.av[1] === 0)) a[3] = 0; if (v === 0 && !opt.av[6]) a[6] = 0; } if (i == 6 && a[0] && v === 0) a[1] = 0; // that dress comes with the scarf
+  opt.av = avClean(a); save(); drawTab();
+}
+function row(title, i, n, make, cls) {
+  const f = el('fieldset'); f.append(el('legend', '', title)); const b = el('div', cls); for (let v = 0; v < n; v++) { const l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'av' + i; r.checked = opt.av[i] === v; r.onchange = () => { setPart(i, v); document.querySelector(`input[name=av${i}]:checked`)?.focus({ preventScroll: true }); }; l.append(r, ...make(v, r)); b.append(l); } f.append(b); return f;
+}
+const swatches = (title, i, cols, names, base) => row(title, i, cols.length, (v, r) => { const s = el('span', cols[v] || base ? '' : 'own'); if (cols[v] || base) s.style.background = cols[v] || base; r.ariaLabel = names[v]; s.title = names[v]; return [s]; }, 'sw');
+const words = (title, i, list) => row(title, i, list.length, v => [el('span', '', list[v])], 'seg wrap');
+const pics = (title, i, ids, kind) => row(title, i, ids.length, (v, r) => { const m = el('img'); m.alt = ''; m.loading = 'lazy'; m.src = `assets/parts/${ids[v]}_${kind}.webp`; r.ariaLabel = title + ' ' + ar(v + 1); return [m]; }, 'pics ' + kind);
+function drawTab() {
+  const a = opt.av, s = a[0], box = $('#edbody'), y = box.scrollTop, px = [...box.querySelectorAll('.pics')].map(e => e.scrollLeft), same = box.dataset.t == edTab; box.dataset.t = edTab;
+  const parts = { face: () => [pics('الوش', 1, AV.heads[s], 'head'), swatches('لون البشرة', 2, [null, ...AV.skin], SKIN_AR)], hair: () => [s && a[1] === 0 ? swatches('لون الطرحة', 3, AV.scarf, SCARF_AR, '#ecebe8') : swatches('لون الشعر', 3, AV.hair, HAIR_AR), el('p', 'tip', 'قصة الشعر بتتغير مع الوش من تبويب "الوش"')], extra: () => [...(s ? [] : [words('الدقن', 4, AV.beard)]), words('النضارة', 5, AV.glasses)], cloth: () => [pics('الطقم', 6, AV.bodies[s], 'body'), swatches('لون الجزء اللي فوق', 7, AV.cloth, CLOTH_AR), swatches('لون الجزء اللي تحت', 8, AV.cloth, CLOTH_AR)], body: () => [words('الطول', 9, ['قصير', 'أقصر', 'متوسط', 'أطول', 'طويل']), words('الجسم', 10, ['رفيع', 'متوسط', 'مليان', 'مليان أكتر'])] }[edTab]();
+  box.replaceChildren(...parts.filter(Boolean)); if (same) { box.scrollTop = y; box.querySelectorAll('.pics').forEach((e, i) => e.scrollLeft = px[i] || 0); } else box.scrollTop = 0;
+  $('#sex').querySelectorAll('input').forEach((r, i) => r.checked = i === s); $('#tabs').querySelectorAll('button').forEach(b => { b.ariaPressed = b.dataset.t == edTab; if (b.dataset.t == 'extra') b.textContent = s ? 'النضارة' : 'الدقن والنضارة'; if (b.dataset.t == 'hair') b.textContent = s && a[1] === 0 ? 'الطرحة' : 'الشعر'; });
+}
+function showStep(lobby) { $('#card').hidden = lobby; $('#lobby').hidden = !lobby; $('#menu form').scrollTop = 0; menuBox = null; if (lobby) { $('#who').textContent = opt.name; $('#whoDept').textContent = DEPTS[opt.dept][0]; $('#whoDept').style.background = DEPTS[opt.dept][1]; } }
+function finishCard() { const n = $('#name'); opt.name = n.value.trim().slice(0, 18); $('#need').hidden = !!opt.name; if (!opt.name) { n.focus(); return; } save(); showStep(true); }
+function editor(known) {
+  opt.av = avClean(opt.av); const d = $('#dept'); d.replaceChildren(...DEPTS.map((x, i) => { const o = el('option', '', x[0]); o.value = i; return o; })); d.value = opt.dept; d.onchange = () => { opt.dept = +d.value; save(); };
+  $('#sex').replaceChildren(...['راجل', 'ست'].map((t, i) => { const l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'sex'; r.onchange = () => setPart(0, i); l.append(r, el('span', '', t)); return l; }));
+  $('#tabs').replaceChildren(...TABS.map(([k, t]) => { const b = el('button', '', t); b.type = 'button'; b.dataset.t = k; b.onclick = () => { edTab = k; dollTurn = 0; drawTab(); }; return b; }));
+  $('#dice').onclick = () => { opt.av = avRandom(opt.av[0]); save(); drawTab(); }; $('#edit').onclick = () => showStep(false); drawTab(); showStep(known);
+}
+function menuView(dt) { // the figure stands in whatever part of the screen the card leaves free
+  menuT += dt; const w = innerWidth, h = innerHeight; if (!menuBox || menuTick++ % 12 == 0) menuBox = $('#menu form').getBoundingClientRect(); const b = menuBox, sheet = b.width > w * .8, close = $('#lobby').hidden && edTab != 'cloth' && edTab != 'body' ? 1 : 0;
+  menuFace += (close - menuFace) * (1 - Math.exp(-dt * 6)); const tall = AV.height[opt.av[9]], see = 2.12 + (.62 - 2.12) * menuFace, cy = .93 * tall + (1.66 * tall - .93 * tall - .02) * menuFace, freeH = sheet ? Math.max(120, b.top) : h, cx = sheet ? w / 2 : b.left / 2, my = freeH / 2 + (sheet ? 6 : 0), fov = sheet ? 62 - 26 * menuFace : 34; // a wide lens keeps the camera inside the room on tall screens
+  const d = Math.max(see * h / freeH, sheet ? 0 : see * .62 * h / Math.max(160, b.left)) / (2 * Math.tan(fov * Math.PI / 360)); camera.fov = fov; camera.position.set(DOLL.x, cy + .02, DOLL.z + d); camera.rotation.set(0, 0, 0, 'YXZ'); camera.setViewOffset(w, h, w / 2 - cx, h / 2 - my, w, h);
+  if (doll) { doll.root.visible = true; doll.update(dt, { av: opt.av, x: DOLL.x, z: DOLL.z, yaw: Math.PI + .32 * Math.sin(menuT * .5) * (1 - Math.min(1, Math.abs(dollTurn))) + dollTurn, pitch: 0, vx: 0, vz: 0, alive: true, charge: 0 }); $('#wait').hidden = !!doll.body && doll.body.userData.key === opt.av.join(); }
+}
 /* ---------- player, camera, loop ---------- */
 const TOUCH = matchMedia('(pointer: coarse)').matches; if (TOUCH) document.body.classList.add('touch');
 const store = { get() { try { return JSON.parse(localStorage.getItem('office-fight') || '{}'); } catch { return {}; } }, set(o) { try { localStorage.setItem('office-fight', JSON.stringify(o)); } catch { } } };
@@ -924,21 +1118,23 @@ function setQuality(q) { // 'low' keeps one still shadow map for the furniture a
   quality = q; const hi = q == 'high'; if (hi && !composer) initComposer(); shadowJob = 4; wantSize = true;
   scene.traverse(o => { if (o.isSkinnedMesh) o.castShadow = hi; if (!o.userData.fixed || !o.material.normalMap && !plain.has(o.material)) return; const m = o.material; if (!plain.has(m)) plain.set(m, m.normalMap); m.normalMap = hi ? plain.get(m) : null; m.needsUpdate = true; }); $('#qual').textContent = 'الجرافيك: ' + (q == 'high' ? 'عالي' : 'سريع'); }
 
-/* thumbnails for the item slots and the character picker */
+/* thumbnails for the item slots and the winner's portrait */
 function thumbs() {
   const S = 160, s = new THREE.Scene(); s.environment = scene.environment; s.environmentIntensity = 1.5; const l = new THREE.DirectionalLight('#fff', 2.6); l.position.set(-1, 2, 3); s.add(l); const cam = new THREE.PerspectiveCamera(24, 1, .01, 20), out = canvas(S, S, () => { }), g = out.getContext('2d'); renderer.setPixelRatio(1); renderer.setSize(S, S, false); renderer.setClearColor(0, 0); 
   const shot = () => { renderer.setRenderTarget(null); renderer.clear(); renderer.render(s, cam); g.clearRect(0, 0, S, S); g.drawImage(renderer.domElement, 0, 0); return out.toDataURL('image/png'); };
   if (!UI.icons.length) ITEMS.forEach(it => { const m = new THREE.Mesh(it.geo, it.mat), r = it.geo.boundingSphere.radius, c = it.geo.boundingSphere.center; m.position.copy(c).negate(); const h = new THREE.Group(); h.add(m); h.rotation.set(.75, -.6, 0); s.add(h); cam.position.set(0, 0, r / Math.sin(.21) * 1.02); cam.lookAt(0, 0, 0); UI.icons.push(shot()); s.remove(h); });
-  if (Object.keys(models).length && clips && !UI.faces) { UI.faces = CHARS.map((c, i) => { if (!models[i]) return ''; const p = new Person(s); p.update(.01, { char: i, x: 0, z: 0, yaw: Math.PI, pitch: 0, vx: 0, vz: 0, alive: true, charge: 0 }); p.root.updateWorldMatrix(true, true); p.b.Bip01_Head.getWorldPosition(_v); cam.position.set(_v.x + .22, _v.y + .08, _v.z + 1.15); cam.lookAt(_v.x, _v.y + .035, _v.z); const u = shot(); p.dispose(); return u; }); }
   sizeKey = ''; resize();
 }
-function picker() { $('#chars').replaceChildren(...CHARS.map((c, i) => { const l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'char'; r.id = 'char' + i; r.checked = i == opt.char; r.onchange = () => { opt.char = i; save(); }; l.append(r); const im = el('img'); im.alt = ''; if (UI.faces) im.src = UI.faces[i]; else im.className = 'wait'; l.append(im, el('span', '', c.ar.split(' ').slice(0, c.ar.startsWith('الأ') ? 2 : 1).join(' '))); return l; })); }
+function portrait(e) { // a photo of whoever is standing there now
+  if (!e.person.b) return ''; const S = 200, s = new THREE.Scene(), p = e.person, r = p.root; s.environment = scene.environment; s.environmentIntensity = 1.5; const l = new THREE.DirectionalLight('#fff', 2.6), cam = new THREE.PerspectiveCamera(24, 1, .01, 20), out = canvas(S, S, () => { }); const held = p.held?.visible; if (p.held) p.held.visible = false;
+  try { s.add(r); r.updateWorldMatrix(true, true); p.b.Bip01_Head.getWorldPosition(_v); const f = e.yaw, fx = -Math.sin(f), fz = -Math.cos(f); l.position.set(_v.x + fx * 3 - fz, _v.y + 2, _v.z + fz * 3 + fx); l.target.position.copy(_v); s.add(l, l.target); cam.position.set(_v.x + fx * 1.2 + fz * .25, _v.y + .1, _v.z + fz * 1.2 - fx * .25); cam.lookAt(_v.x, _v.y + .035, _v.z); renderer.setPixelRatio(1); renderer.setSize(S, S, false); renderer.setRenderTarget(null); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(s, cam); out.getContext('2d').drawImage(renderer.domElement, 0, 0); } finally { scene.add(r); if (p.held) p.held.visible = held; sizeKey = ''; resize(); } return out.toDataURL('image/png');
+}
 const save = () => store.set({ ...opt, quality, sens, muted: !Snd.on });
 
 function play() {
-  opt.name = $('#name').value.trim().slice(0, 18) || CHARS[opt.char].ar.split(' ')[0]; save(); Snd.start(); Net.join(opt.floor); me = ent(Net.id, 'me'); me.char = opt.char; setName(me, opt.name); me.active = -1; me.alive = true; me.x = 0; me.z = 7.6; G.r = 0; G.ph = 'w'; G.w = {}; G.u = 0; phaseSeen = ''; startAt = performance.now(); playing = true; document.body.classList.add('playing'); if (TOUCH) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { }); resumeLook(); UI.lp = ''; UI.inv(); UI.dirty = true;
+  opt.name = $('#name').value.trim().slice(0, 18) || 'موظف جديد'; opt.av = avClean(opt.av); save(); camera.clearViewOffset(); sizeKey = ''; resize(); Snd.start(); Net.join(opt.floor); me = ent(Net.id, 'me'); me.av = opt.av; me.person.adopt(doll); doll.root.visible = false; setName(me, opt.name, opt.dept); me.active = -1; me.alive = true; me.x = 0; me.z = 7.6; G.r = 0; G.ph = 'w'; G.w = {}; G.u = 0; phaseSeen = ''; startAt = performance.now(); playing = true; document.body.classList.add('playing'); if (TOUCH) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => { }); resumeLook(); UI.lp = ''; UI.inv(); UI.dirty = true;
 }
-function quit() { playing = false; paused = false; Net.leave(); for (const id of [...ents.keys()]) drop(id); shots.forEach(s => scene.remove(s.m)); shots.length = 0; seen.clear(); events.t.length = events.h.length = events.p.length = 0; me = null; UI.say(''); UI.end(undefined); UI.threat(null); dots.forEach(d => d.visible = false); document.body.classList.remove('playing', 'out', 'paused'); document.exitPointerLock?.(); }
+function quit() { playing = false; paused = false; Net.leave(); for (const id of [...ents.keys()]) drop(id); shots.forEach(s => scene.remove(s.m)); shots.length = 0; seen.clear(); events.t.length = events.h.length = events.p.length = 0; me = null; sizeKey = ''; UI.say(''); UI.end(undefined); UI.threat(null); dots.forEach(d => d.visible = false); document.body.classList.remove('playing', 'out', 'paused'); document.exitPointerLock?.(); }
 let startAt = 0;
 
 /* input */
@@ -947,6 +1143,8 @@ document.addEventListener('pointerlockchange', () => { const l = !!document.poin
 document.addEventListener('pointerlockerror', () => { freeLook = true; });
 const turn = (dx, dy, k) => { if (!me) return; me.yaw -= dx * k * sens; me.pitch = Math.max(-1.1, Math.min(1.0, me.pitch - dy * k * sens)); };
 document.addEventListener('mousemove', e => { if (playing && !paused && !TOUCH && (locked || freeLook)) turn(e.movementX, e.movementY, .0023); });
+// in the menu, dragging the scene turns the figure
+{ let id = null, px = 0; const v = $('#view'); v.addEventListener('pointerdown', e => { if (!playing) { id = e.pointerId; px = e.clientX; } }); addEventListener('pointermove', e => { if (e.pointerId === id && !playing) { dollTurn += (e.clientX - px) * .011; px = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === id) id = null; }); }
 $('#view').addEventListener('mousedown', e => { if (!playing || TOUCH) return; if (e.button == 0) { if (me && !alive(me)) nextSpec(); else firing = true; } if (e.button == 2) duckHold = true; }); addEventListener('mouseup', e => { if (e.button == 0 && !TOUCH) firing = false; if (e.button == 2) duckHold = false; }); addEventListener('contextmenu', e => { if (playing) e.preventDefault(); });
 addEventListener('wheel', e => { if (playing && !paused) { sel = (sel + (e.deltaY > 0 ? 1 : inv.length)) % (inv.length + 1); UI.inv(); } }, { passive: true });
 addEventListener('keydown', e => { if (!playing || /INPUT|SELECT/.test(e.target.tagName)) return; if (e.code == 'Escape' && !locked) { paused = !paused; document.body.classList.toggle('paused', paused); return; } keys[e.code] = true; if (e.repeat) return; if (e.code == 'Space') { e.preventDefault(); dash(); } if (e.code == 'KeyV') fp = !fp; if (/^Digit[1-4]$/.test(e.code)) { const i = +e.code[5] - 1; if (i <= inv.length) { sel = i; UI.inv(); } } if (e.code == 'KeyQ') { sel = (sel + 1) % (inv.length + 1); UI.inv(); } });
@@ -1010,31 +1208,31 @@ function tick(dt, now, raw = dt) {
     playerTick(dt); for (const e of ents.values()) { if (e === me) continue; if (e.kind == 'bot' && isHost()) botTick(e, dt); else follow(e, dt); }
     lockOn(dt); cameraTick(dt); camera.updateMatrixWorld(); drawLock(); stepShots(dt); stepSpots(dt); arc(); threat(); UI.tick(); Net.send(now, makeState);
     for (const e of ents.values()) { const show = inRound(e) || G.ph == 'w'; if (e !== me && e !== spectate) e.person.root.visible = show; if (e === me && !inRound(me) && G.ph != 'w') e.person.root.visible = false; e.person.hold(alive(e) && G.ph != 'e' ? e.held : -1); e.person.update(dt, { ...e, alive: e.alive, cheer: G.ph == 'e' && G.win === e.id }); if (e.tag) { const d = Math.hypot(e.x - camera.position.x, e.z - camera.position.z); e.tag.visible = show && e.alive && d > 1.4; e.tag.position.set(e.x, height(e) + .24, e.z); const k = Math.max(.75, Math.min(2.2, d / 6)); e.tag.scale.set(.92 * k, .2 * k, 1); } }
-  } else { menuT += dt * .045; const a = -.5 + Math.sin(menuT) * .42; camera.position.set(-1.8 + Math.sin(menuT) * 3.4, 1.75, 5.7); camera.rotation.set(innerWidth < innerHeight ? -.5 : -.07, a * .55 + .12, 0, 'YXZ'); for (const p of extras) p.p.update(dt, p.s); }
+  } else menuView(dt);
   FX.step(dt); const hi = quality == 'high'; renderer.shadowMap.autoUpdate = false; sun.shadow.autoUpdate = false; down.shadow.autoUpdate = false; if (hi || shadowJob > 0) { shadowJob--; renderer.shadowMap.needsUpdate = true; down.shadow.needsUpdate = true; if (!hi || frame < 4 || frame % 3 == 0) sun.shadow.needsUpdate = true; }
   if (hi && composer) composer.render(dt); else renderer.render(scene, camera);
   // step the picture quality down when the machine cannot keep up
   if (raw < .5 && !document.hidden && !self.__still) { if (raw > 1 / 38) slow += raw; else slow = Math.max(0, slow - raw * .7); if (slow > 2.2) { slow = 0; if (quality == 'high') setQuality('low'); else if (dyn > .75) { dyn -= .12; wantSize = true; } } }
 }
 const extras = [];
-function menuPeople() { for (const [i, x, z, yaw] of [[1, -2.3, 1.4, Math.PI * 1.1], [0, 3.1, 2.4, Math.PI * .8], [2, 1.9, -3.9, Math.PI]]) { const p = new Person(scene); extras.push({ p, s: { char: i, x, z, yaw, pitch: 0, vx: 0, vz: 0, alive: true, charge: 0 } }); } }
+function menuDoll() { doll = new Person(scene); }
 
 async function boot() {
-  const o = store.get(); Object.assign(opt, { name: typeof o.name == 'string' ? o.name.slice(0, 18) : '', char: num(o.char, 0, 5) | 0, floor: num(o.floor, 1, 5, 1) | 0, bots: num(o.bots, 0, 5, 4) | 0, lives: num(o.lives, 1, 3, 1) | 0 }); sens = num(o.sens, .3, 2.5, 1); if (o.muted) Snd.mute(true);
+  const o = store.get(); Object.assign(opt, { name: typeof o.name == 'string' ? o.name.slice(0, 18) : '', dept: num(o.dept, 0, DEPTS.length - 1) | 0, av: Array.isArray(o.av) ? avClean(o.av) : null, floor: num(o.floor, 1, 5, 1) | 0, bots: num(o.bots, 0, 5, 4) | 0, lives: num(o.lives, 1, 3, 1) | 0 }); sens = num(o.sens, .3, 2.5, 1); if (o.muted) Snd.mute(true);
   $('#name').value = opt.name; $('#name').oninput = () => { opt.name = $('#name').value; save(); }; $('#sens').value = sens; $('#sens').oninput = e => { sens = +e.target.value; save(); };
   const group = (id, key, list, label) => { const f = $(id); f.replaceChildren(...list.map(v => { const l = el('label'), r = el('input'); r.type = 'radio'; r.name = key; r.id = key + v; r.checked = opt[key] === v; r.onchange = () => { opt[key] = v; save(); }; l.append(r, el('span', '', label(v))); return l; })); };
-  const floors = () => group('#floors', 'floor', [1, 2, 3, 4, 5], v => ar(v) + (Net.counts[v] ? ` (${ar(Net.counts[v])})` : '')); floors(); group('#bots', 'bots', [0, 2, 4, 5], v => ar(v)); group('#lives', 'lives', [1, 2, 3], v => ar(v)); picker(); let cs = '';
+  const floors = () => group('#floors', 'floor', [1, 2, 3, 4, 5], v => ar(v) + (Net.counts[v] ? ` (${ar(Net.counts[v])})` : '')); floors(); group('#bots', 'bots', [0, 2, 4, 5], v => ar(v)); group('#lives', 'lives', [1, 2, 3], v => ar(v)); editor(!!opt.av && !!opt.name.trim()); let cs = '';
   if (self.__public) { opt.floor = 1; const inv = async e => { const b = e.currentTarget, u = location.href, t = b.textContent; try { if (TOUCH && navigator.share) { await navigator.share({ title: 'حرب المكتب', text: 'تعالى العب معايا حرب المكتب', url: u }); return; } await navigator.clipboard.writeText(u); b.textContent = 'اتنسخ، ابعته لصحابك'; } catch (x) { if (x.name == 'AbortError') return; b.textContent = u; b.style.userSelect = 'text'; return; } setTimeout(() => b.textContent = t, 2500); }; $('#invite').onclick = inv; $('#invite2').onclick = inv; }
   // a page in the background stops drawing, so it steps out and lets someone else run the round
   document.addEventListener('visibilitychange', () => { if (!playing) return; if (document.hidden) { firing = false; Net.leave(); } else { Net.join(opt.floor); startAt = performance.now(); } });
   Net.connect(() => { if (self.__public) { $('#live').textContent = Net.status != 'live' ? 'بيوصّل بالغرفة...' : Net.names?.length ? 'في المكتب دلوقتي: ' + Net.names.join('، ') : 'ابعت اللينك لصحابك، وأي حد يفتحه هيدخل معاك هنا'; return; } const k = JSON.stringify(Net.counts); if (k !== cs) { cs = k; floors(); } $('#live').textContent = Net.status == 'live' ? 'متصل: أي حد يفتح اللينك ويختار نفس الدور هيلعب معاك' : 'اللعب الأونلاين بيشتغل لما تفتح اللعبة من لينك claude.ai'; });
-  $('#menu form').onsubmit = e => { e.preventDefault(); if (ready) play(); }; $('#resume').onclick = resumeLook; $('#quit').onclick = quit; $('#menuBtn').onclick = () => { paused = true; document.body.classList.add('paused'); }; const mu = $('#mute'), ml = () => mu.textContent = 'الصوت: ' + (Snd.on ? 'شغال' : 'مقفول'); ml(); mu.onclick = () => { Snd.mute(Snd.on); ml(); save(); }; $('#qual').onclick = () => { dyn = 1; slow = 0; setQuality(quality == 'high' ? 'low' : 'high'); save(); };
+  $('#menu form').onsubmit = e => { e.preventDefault(); if ($('#lobby').hidden) finishCard(); else if (ready) play(); }; $('#resume').onclick = resumeLook; $('#quit').onclick = quit; $('#menuBtn').onclick = () => { paused = true; document.body.classList.add('paused'); }; const mu = $('#mute'), ml = () => mu.textContent = 'الصوت: ' + (Snd.on ? 'شغال' : 'مقفول'); ml(); mu.onclick = () => { Snd.mute(Snd.on); ml(); save(); }; $('#qual').onclick = () => { dyn = 1; slow = 0; setQuality(quality == 'high' ? 'low' : 'high'); save(); };
   await Promise.race([Promise.all(['500', '700', '800'].map(w => document.fonts.load(`${w} 40px Alexandria`, 'مكتب'))), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
   await new Promise(r => setTimeout(r, 30)); const go = $('#go'); let ready = false;
   try { initScene(); } catch (e) { console.error(e); go.textContent = 'المتصفح ده مش بيدعم الـ 3D'; return; }
   setQuality(o.quality || (TOUCH ? 'low' : 'high')); thumbs(); addEventListener('resize', () => { wantSize = true; }); if (!self.__still) requestAnimationFrame(t => { last = t; loop(t); });
   const good = await loadPeople(p => { go.textContent = 'الموظفين في الطريق ' + ar(Math.round(p * 100)) + '٪'; }); if (!Object.keys(models).length || !clips) { go.textContent = 'تعذر تحميل الشخصيات، حدّث الصفحة'; return; }
-  thumbs(); picker(); menuPeople(); ready = true; go.disabled = false; go.textContent = 'ادخل المكتب'; self.__ready = good;
+  menuDoll(); ready = true; go.disabled = false; go.textContent = 'ادخل المكتب'; self.__ready = good;
 }
 self.__game = { G, ents, shots, opt, Net, get me() { return me; }, tick, play, quit, spots, colliders, UI, inv, get camera() { return camera; }, get renderer() { return renderer; }, get scene() { return scene; }, setFire: v => firing = v, near, extras };
 boot();

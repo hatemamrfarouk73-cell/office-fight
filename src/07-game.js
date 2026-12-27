@@ -1,7 +1,7 @@
 /* ---------- rules, projectiles, bots ---------- */
 const COLORS = ['#e4572e', '#2f8f83', '#d8a020', '#4a7fd0', '#b0488f', '#6f9a3a', '#c06a3a', '#6a6fd0'];
 const ents = new Map(), shots = [], events = { t: [], h: [], p: [] }, seen = new Map(); let seq = 1;
-const G = { r: 0, ph: 'w', u: 0, w: {}, win: null, L: 1 }, opt = { name: '', char: 0, floor: 1, bots: 4, lives: 1 };
+const G = { r: 0, ph: 'w', u: 0, w: {}, win: null, L: 1 }, opt = { name: '', dept: 0, av: null, floor: 1, bots: 4, lives: 1 };
 const PLAY = 100, GOAL = 5; let me = null, scene, spectate = null, lastHost = null, hostSince = 0;
 const r2 = v => Math.round(v * 100) / 100, hash = s => { let h = 0; for (const c of s) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h); };
 const isHost = () => Net.host() === Net.id;
@@ -13,7 +13,7 @@ function ent(id, kind) {
   e.person = new Person(scene); ents.set(id, e); return e;
 }
 function drop(id) { const e = ents.get(id); if (!e) return; e.person.dispose(); ents.delete(id); if (spectate === e) spectate = null; }
-function setName(e, n) { if (e.name === n) return; e.name = n; if (e.tag) { e.tag.material.map.dispose(); e.tag.material.dispose(); e.tag.removeFromParent(); } if (e.kind != 'me') { e.tag = nameTag(n, e.color); e.person.tag = e.tag; scene.add(e.tag); } UI.dirty = true; }
+function setName(e, n, dept) { if (e.name === n && e.dept === dept) return; e.name = n; e.dept = dept; if (e.tag) { e.tag.material.map.dispose(); e.tag.material.dispose(); e.tag.removeFromParent(); } if (e.kind != 'me') { e.tag = nameTag(n, e.color, DEPTS[dept]); e.person.tag = e.tag; scene.add(e.tag); } UI.dirty = true; }
 
 /* throwing */
 const pull = (it, sp) => 9.8 * (1 - it.glide * Math.min(1, sp * sp / 120)); // gravity left after glide
@@ -123,7 +123,7 @@ function findPath(a, b) {
   if (from[g] < 0) return null; const out = []; for (let c = g, i = 0; i < 400; i++) { out.push({ x: -W2 + (c % NX + .5) * .5, z: -D2 + ((c / NX | 0) + .5) * .5 }); if (c === s) break; c = from[c]; } return out;
 }
 function syncBots() {
-  const want = Math.min(BN, opt.bots), used = new Set([...ents.values()].filter(e => e.kind != 'bot').map(e => e.char)), free = CHARS.map((_, i) => i).filter(i => !used.has(i)); for (let i = 0; i < 6; i++) if (!free.includes(i)) free.push(i);
+  const want = Math.min(BN, opt.bots), free = CHARS.map((_, i) => i);
   for (let i = 0; i < BN; i++) { const id = 'b' + i; if (i < want) { if (!ents.has(id)) { const e = ent(id, 'bot'); e.char = free[i % free.length]; setName(e, CHARS[e.char].ar); e.active = -1; const s = spawns[(i * 5 + 2) % spawns.length]; e.x = s[0]; e.z = s[1]; e.skill = .75 + (i * .37 % 1) * .5; e.cool = 2; } } else drop(id); }
 }
 const eye = (e, h = 1.5) => ({ x: e.x, y: e.crouch ? Math.min(h, .95) : h, z: e.z });
@@ -146,7 +146,7 @@ function botTick(e, dt) {
 
 /* what we publish, and what we take in */
 function makeState() {
-  const s = { v: 1, f: Net.floor, n: opt.name.slice(0, 18), k: opt.char, j: Net.joined, s: [r2(me.x), r2(me.z), r2(me.yaw % 6.2832), r2(me.pitch), (me.alive ? 1 : 0) | (me.crouch ? 2 : 0), me.lives, me.active, r2(me.charge), me.held, r2(me.vx), r2(me.vz)], t: events.t, h: events.h, p: events.p, g: null, b: null };
+  const s = { v: 1, f: Net.floor, n: opt.name.slice(0, 18), a: opt.av, d: opt.dept, j: Net.joined, s: [r2(me.x), r2(me.z), r2(me.yaw % 6.2832), r2(me.pitch), (me.alive ? 1 : 0) | (me.crouch ? 2 : 0), me.lives, me.active, r2(me.charge), me.held, r2(me.vx), r2(me.vz)], t: events.t, h: events.h, p: events.p, g: null, b: null };
   if (isHost()) { s.g = { r: G.r, ph: G.ph, u: Math.round(G.u * 10) / 10, w: G.w, win: G.win === Net.id ? '' : G.win, L: G.L, hw: 1 }; s.b = [...ents.values()].filter(e => e.kind == 'bot').map(e => [e.id, r2(e.x), r2(e.z), r2(e.yaw % 6.2832), 0, (e.alive ? 1 : 0) | (e.crouch ? 2 : 0), e.lives, e.active, r2(e.charge), e.held, r2(e.vx), r2(e.vz), e.char]); }
   return s;
 }
@@ -155,7 +155,7 @@ function readPeers() {
   const hostId = Net.host();
   if (hostId !== lastHost) { lastHost = hostId; hostSince = performance.now(); if (hostId === Net.id) for (const e of ents.values()) if (e.kind == 'bot') { e.goal = null; e.path = null; } }
   for (const [id, d] of Net.peers) {
-    const e = ent(id, 'peer'); e.char = num(d.k, 0, CHARS.length - 1) | 0; setName(e, (typeof d.n == 'string' && d.n.trim().slice(0, 18)) || 'زميل'); if (e.src !== d) { e.src = d; takeS(e, d.s); }
+    const e = ent(id, 'peer'); if (e.src !== d && (!e.av || performance.now() - e.avAt > 3000)) { const a = avClean(d.a); if (e.av?.join() !== a.join()) { e.av = a; e.avAt = performance.now(); } } setName(e, (typeof d.n == 'string' && d.n.trim().slice(0, 18)) || 'زميل', num(d.d, 0, DEPTS.length - 1) | 0); if (e.src !== d) { e.src = d; takeS(e, d.s); }
     const idOf = k => k === '' ? id : k === Net.id ? me?.id : k, first = !seen.has(id); if (first) { seen.set(id, 0); UI.dirty = true; } const mark = seen.get(id); let top = mark;
     const fresh = l => (Array.isArray(l) ? l : []).filter(a => Array.isArray(a) && num(a[0], 0, 1e9) > mark && (top = Math.max(top, a[0]), !first));
     for (const a of fresh(d.t)) { const o = new THREE.Vector3(num(a[3], -W2, W2), num(a[4], 0, CEIL), num(a[5], -D2, D2)), v = new THREE.Vector3(num(a[6], -25, 25), num(a[7], -25, 25), num(a[8], -25, 25)); const w = ents.get(idOf(a[2])); if (w && w.kind != 'me' && shots.length < 60) launch(w, num(a[1], 0, ITEMS.length - 1) | 0, o, v, false); }

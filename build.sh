@@ -8,7 +8,7 @@ open('index.html','w',encoding='utf8').write(head+''.join(parts)+end)
 def r(a,b):
     global head; assert head.count(a)==1,a; head=head.replace(a,b)
 url=open('site-url.txt').read().strip() if os.path.exists('site-url.txt') else ''
-d='احدف أدوات المكتب على زمايلك واتفادى اللي جاي عليك. افتح اللينك، اختار شخصيتك والعب.'
+d='احدف أدوات المكتب على زمايلك واتفادى اللي جاي عليك. افتح اللينك، اعمل شكلك والعب.'
 r('<title>حرب المكتب</title>','<title>حرب المكتب</title>\n<meta name="description" content="%s">\n<meta property="og:title" content="حرب المكتب">\n<meta property="og:description" content="%s">\n<meta property="og:type" content="website">\n<meta property="og:image" content="%scover.jpg">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="icon" href="icon.png">'%(d,d,url))
 r('https://cdn.jsdelivr.net/npm/three@0.170.0/build/','./vendor/three/build/');r('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/','./vendor/three/examples/jsm/')
 i=head.index('  <fieldset><legend>الدور');j=head.index('\n',i);head=head[:i]+'  <div id="floors" hidden></div>'+head[j:]
