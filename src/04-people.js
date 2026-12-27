@@ -81,12 +81,14 @@ class Person {
         const a = thr ? 1 - Math.max(0, thr - .5) * 2 : this.arm, sw = thr ? Math.sin(Math.min(1, thr * 1.7) * Math.PI / 2) * a : -this.arm; this.worldRot(b.Bip01_Spine1, AY, sw * .75); this.worldRot(b.Bip01_R_UpperArm, AZ, -1.15 * a); this.worldRot(b.Bip01_R_UpperArm, AY, (thr ? 1.25 * sw : -.35 * this.arm)); this.worldRot(b.Bip01_R_Forearm, AY, thr ? 0 : .9 * this.arm);
       } else if (up > .01) { this.worldRot(b.Bip01_Spine1, AY, tws); this.worldRot(b.Bip01_R_UpperArm, AX, -up); this.worldRot(b.Bip01_R_Forearm, AX, fore); }
       else if (this.held && W.cheer < .3) { this.worldRot(b.Bip01_R_UpperArm, AX, -.3); this.worldRot(b.Bip01_R_Forearm, AX, -.75); }
-      this.gotT = Math.max(0, (this.gotT || 0) - dt); this.gr = (this.gr || 0) + ((s.grab > 0 || this.gotT > 0 ? 1 : 0) - (this.gr || 0)) * Math.min(1, dt * 22); // both hands out in front to catch
+      this.gotT = Math.max(0, (this.gotT || 0) - dt); this.gr = (this.gr || 0) + ((s.grab > 0 || this.gotT > 0 || s.guard ? 1 : 0) - (this.gr || 0)) * Math.min(1, dt * 22); // both hands out in front to catch
       if (this.gr > .02) for (const [S, k] of [['R', -1], ['L', 1]]) { this.worldRot(b[`Bip01_${S}_UpperArm`], AX, -1.05 * this.gr); this.worldRot(b[`Bip01_${S}_Forearm`], AX, -.55 * this.gr); this.worldRot(b[`Bip01_${S}_Forearm`], AY, k * -.3 * this.gr); }
     } else { this.worldRot(b.Bip01_R_UpperArm, AZ, -.9 * fe); this.worldRot(b.Bip01_L_UpperArm, AZ, .9 * fe); this.worldRot(b.Bip01_R_Thigh, AX, -.35 * fe); this.worldRot(b.Bip01_R_Calf, AX, .6 * fe); this.arm = 0; }
-    if (this.held) { const sc = this.body.scale.x || 1; this.held.scale.setScalar(1 / sc); this.held.visible = s.alive && this.rel > .3 && W.cheer < .4; }
+    if (this.held) { const sc = this.body.scale.x || 1; this.held.scale.setScalar(1 / sc); this.held.visible = s.alive && (this.rel > .3 || this.sw) && W.cheer < .4;
+      const up = s.alive && s.guard && ITEMS[this.heldId]?.guard; if (up) { if (this.held.parent !== this.root) this.root.add(this.held); this.held.position.set(0, s.crouch ? .92 : 1.3, .44); this.held.rotation.set(Math.PI / 2, 0, 0); this.held.scale.setScalar(1.3); } else if (this.held.parent === this.root) { this.held.position.set(.1, .035, 0); this.held.rotation.set(0, 0, 0); b.Bip01_R_Hand?.add(this.held); } }
   }
-  throwAnim(st = 'over') { this.rel = 0; this.arm = 0; this.style = st; }
+  swingAnim(item) { if (!item) { this.gotT = .26; return; } this.throwAnim('side'); this.sw = true; }
+  throwAnim(st = 'over') { this.sw = false; this.rel = 0; this.arm = 0; this.style = st; }
   dispose() { this.gone = true; this.ring?.material.dispose(); if (this.body?.userData.own) freeAvatar(this.body); this.scene.remove(this.root); this.tag?.removeFromParent(); }
 }
 function nameTag(name, color, dept) {

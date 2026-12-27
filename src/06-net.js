@@ -19,7 +19,7 @@ const Net = {
   },
   // whoever was here first keeps the clock, even if a newcomer's own clock is slow
   join(floor) { this.floor = floor; this.playing = true; this.joined = Date.now(); if (this.room) this.read(this.room.peers()); for (const d of this.peers.values()) this.joined = Math.max(this.joined, num(d.j, 0, 9e15) + 1); },
-  leave() { this.playing = false; this.peers.clear(); this.room?.presence({ v: null, s: null, t: null, h: null, p: null, c: null, g: null, b: null }).catch(() => { }); },
+  leave() { this.playing = false; this.peers.clear(); this.room?.presence({ v: null, s: null, t: null, h: null, p: null, c: null, m: null, g: null, b: null }).catch(() => { }); },
   send(now, make) { if (!this.room || !this.playing || now - this.last < 1 / 16) return; this.last = now; this.room.presence(make()).catch(() => { }); },
   host() { let best = this.id, j = this.joined; for (const [id, d] of this.peers) { const k = num(d.j, 0, 9e15, 9e15); if (k < j || (k == j && id < best)) { best = id; j = k; } } return best; },
 };

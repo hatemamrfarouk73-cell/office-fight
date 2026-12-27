@@ -47,6 +47,10 @@ function makeTextures() {
     return [s * .93, s * 1.0, s * 1.1];
   }));
   T.carpetN = normalFrom(ch, N, .9);
+  { // the same pile in plain light grey, to be tinted per department
+    const c = canvas(N, N, g => { const d = g.createImageData(N, N); let m = 0; for (const v of ch) m += v; m /= ch.length; for (let i = 0; i < N * N; i++) { const v = Math.max(0, Math.min(255, 205 + (ch[i] - m) * 60)); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } g.putImageData(d, 0, 0); });
+    T.pile = tex(c);
+  }
   // polished porcelain, 1 x 1 m = one 60 cm tile look
   T.marble = tex(canvas(1024, 1024, (g, w) => {
     const im = g.createImageData(w, w), d = im.data, a = noiseField(w, 4, 21), b = noiseField(w, 16, 22), c = noiseField(w, 64, 23);

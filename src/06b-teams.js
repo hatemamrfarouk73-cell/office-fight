@@ -30,7 +30,7 @@ const facing = (e, s) => { const dx = s.p.x - e.x, dz = s.p.z - e.z; return -Mat
 function catches(e, s) { return e.grab > 0 && facing(e, s) && Math.hypot(s.p.x - e.x, s.p.z - e.z) < .95 && s.p.y < height(e) + .35 && s.p.y > .1; }
 function caught(e, s) { // decided by whoever owns this body
   s.gone = true; s.live = false; events.c.push([seq++, e.kind == 'me' ? '' : e.id, s.owner === Net.id ? '' : s.owner, s.item]); if (events.c.length > 6) events.c.shift();
-  if (e.kind == 'me') { if (inv.length > 2) inv.pop(); inv.push(s.item); sel = inv.length; me.held = s.item; me.cool = 0; me.gcd = .25; me.grab = 0; me.counter = 2.6; me.back = s.owner; me.charge = 0; UI.inv(); buzz(45); shake = Math.max(shake, ITEMS[s.item].mass * .12); }
+  if (e.kind == 'me') { if (inv.length > 2) inv.pop(); inv.push(s.item); sel = inv.length; me.held = s.item; if (ITEMS[s.item].guard) me.gp[s.item] = ITEMS[s.item].guard; me.cool = 0; me.gcd = .25; me.grab = 0; me.counter = 2.6; me.back = s.owner; me.charge = 0; UI.inv(); buzz(45); shake = Math.max(shake, ITEMS[s.item].mass * .12); }
   else { e.held = s.item; e.cool = .2; e.tid = s.owner; e.grab = 0; e.counter = 2.6; }
   showCatch(e, ents.get(s.owner), s.item);
 }
