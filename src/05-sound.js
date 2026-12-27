@@ -15,7 +15,8 @@ const Snd = {
     if (!this.ctx) return; const it = ITEMS[item], m = it.mass, r = () => .94 + Math.random() * .12; this.floor = close ? .8 : .12; this.boost = 2.3;
     this.noise(p, { f: 3200, q: .6, a: .25 + m * .35, d: .018 }); this.noise(p, { f: (1250 - m * 550) * r(), q: .9, a: .5 + m * .9, d: .07 + m * .06 }); this.tone(p, { f: (430 - m * 150) * r(), to: 130, a: .16 + m * .34, d: .08 + m * .07, type: 'triangle' }); this.tone(p, { f: 190 - m * 60, to: 55, a: .2 + m * .5, d: .12 + m * .14 });
     const grains = (n, f, a, d, gap) => { for (let i = 0; i < n; i++) this.noise(p, { f: f * (.7 + Math.random() * .6), q: 2, a: a * (1 - i / n * .7), d, w: .02 + i * gap * r() }); };
-    if (item == 0) grains(7, 4200, .22, .025, .016); // crumpled paper
+    if (item == 0) this.noise(p, { f: 420, q: .7, a: 1, d: .05 }); // knuckles
+    else if (item == 10) grains(7, 4200, .22, .025, .016); // crumpled paper
     else if (it.snd == 'metal') { [1240, 2130, 3370].forEach((f, i) => this.tone(p, { f: f * r(), a: .2 - i * .05, d: .2 - i * .04, type: 'triangle' })); grains(2, 2600, .3, .03, .07); }
     else if (it.snd == 'glass') { grains(9, 5200, .32, .05, .022); for (let i = 0; i < 7; i++) this.tone(p, { f: 2200 + Math.random() * 3400, a: .11, d: .16, w: .01 + i * .03 * r() }); }
     else if (it.snd == 'wood') { this.noise(p, { f: 850, q: .5, a: 1, d: .05 }); grains(10, 3000, .2, .05, .04); } // a flat slap, then loose pages
@@ -26,7 +27,6 @@ const Snd = {
   },
   caught(p, item, close) { if (!this.ctx) return; const m = ITEMS[item].mass; this.floor = close ? .8 : .12; this.boost = 1.8; this.noise(p, { f: 1500 - m * 500, q: .7, a: .6, d: .05 }); this.tone(p, { f: 340 - m * 90, to: 190, a: .3, d: .07, type: 'triangle' }); [880, 1320].forEach((f, i) => this.tone(p, { f, a: .1, d: .14, w: .05 + i * .06, type: 'triangle' })); this.floor = 0; this.boost = 1; },
   clang(p, m, close) { if (!this.ctx) return; this.floor = close ? .8 : .12; this.boost = 2; this.noise(p, { f: 2900, q: .8, a: .5, d: .03 }); [620, 1385, 2240, 3310].forEach((f, i) => this.tone(p, { f: f * (.97 + Math.random() * .06), a: (.24 - i * .045) * (.6 + m * .6), d: .55 - i * .09, type: 'triangle' })); this.floor = 0; this.boost = 1; },
-  shove(p, close) { if (!this.ctx) return; this.floor = close ? .8 : .12; this.boost = 2; this.noise(p, { f: 900, q: .6, a: .7, d: .06 }); this.tone(p, { f: 260, to: 110, a: .3, d: .1, type: 'triangle' }); this.voice(p, { f: p.av ? p.av[0] === 1 : CHARS[p.char]?.g == 'f', k: hash(p.id) }, .25); this.floor = 0; this.boost = 1; },
   voice(p, { f = false, k = 0 }, m) { // a short "ah!", a little different for every person
     const c = this.ctx, [v, pan] = this.at(p), t = c.currentTime + .045, d = .16 + m * .16, f0 = (f ? 265 : 135) * (.88 + k % 7 * .04) * (.96 + Math.random() * .08), s = c.createOscillator(), br = c.createBufferSource(), bg = c.createGain(), g = c.createGain(), pn = c.createStereoPanner(), z = f ? 1.17 : 1;
     s.type = 'sawtooth'; s.frequency.setValueAtTime(f0 * 1.05, t); s.frequency.linearRampToValueAtTime(f0 * (1.25 + m * .25), t + d * .22); s.frequency.exponentialRampToValueAtTime(f0 * .72, t + d); br.buffer = this.nb; bg.gain.value = .12; br.connect(bg);

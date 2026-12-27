@@ -69,7 +69,7 @@ legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:b
 #board li{display:flex;align-items:center;gap:8px;height:28px;padding:0 9px;background:rgba(16,30,36,.62);color:#fff;font-size:13px;border-radius:3px}
 #board i{width:9px;height:9px;border-radius:50%;flex:none}
 #board span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#board small{color:#ff8d84;font-size:9px;letter-spacing:1px}
+#board small{color:#ffb3ac;font-size:12px;font-weight:700}
 #board .me{background:rgba(192,32,43,.82)}
 #board .dead{opacity:.5}#board .dead span{text-decoration:line-through}
 #feed{position:fixed;top:224px;left:14px;margin:0;padding:0;list-style:none;display:grid;gap:4px;justify-items:start}
@@ -79,6 +79,7 @@ legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:b
 #map{position:fixed;top:66px;left:14px;width:176px;padding:0;border:0;background:rgba(16,30,36,.72);border-radius:3px;overflow:hidden;color:#fff;font:700 13px inherit;font-family:inherit}
 #map canvas{display:block;width:100%}#map b{display:flex;align-items:center;gap:7px;padding:3px 8px;direction:rtl}#map i{width:10px;height:10px;border-radius:2px}
 #map.big{width:min(92vw,820px,calc((100dvh - 120px)*1.4));top:50%;left:50%;transform:translate(-50%,-50%);z-index:5}
+#mark{position:fixed;left:0;top:0;width:34px;height:30px;background:#ffc43d;clip-path:polygon(0 0,50% 28%,100% 0,50% 100%);opacity:0;pointer-events:none}.out #mark{display:none}
 #menuBtn{position:fixed;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:3px;background:rgba(16,30,36,.62);padding:0}
 #menuBtn::before{content:"";display:block;width:18px;height:12px;margin:auto;border-block:2.5px solid #fff;background:linear-gradient(#fff,#fff) center/100% 2.5px no-repeat}
 #cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid rgba(255,255,255,.92);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
@@ -101,6 +102,8 @@ legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:b
 #inv span{white-space:nowrap;font-size:12px}
 #inv small{font-size:8px;letter-spacing:2px;color:var(--gold);line-height:1}.close #cross{border-color:var(--gold);transform:scale(1.5)}.close .pad #fire{background:var(--gold);color:var(--ink)}
 #inv .on{background:var(--paper);color:var(--ink);font-weight:700}
+#hp{position:fixed;bottom:115px;left:50%;transform:translateX(-50%);display:flex;gap:4px}#hp i{width:15px;height:9px;border-radius:2px;background:rgba(16,30,36,.6);border:1px solid rgba(255,255,255,.7)}#hp .on{background:#e5484d}.out #hp{display:none}
+.empty:not(.close) .pad #fire{opacity:.6}
 #dashwrap{position:fixed;bottom:104px;left:50%;width:120px;height:5px;margin-left:-60px;background:rgba(16,30,36,.55)}
 #dashbar{height:100%;background:var(--gold);transform-origin:right}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 150px 50px rgba(192,32,43,.85)}
@@ -130,7 +133,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 #stick.on{opacity:1}#stick i{position:absolute;inset:28px;background:rgba(255,255,255,.8);border-radius:50%}
 .touch .keys{display:none}
 @media(max-width:760px),(max-height:480px){#map:not(.big){width:118px}#feed{top:180px}}
-@media(max-width:760px){#menu{align-items:end;padding:0}#menu form{width:100%;padding:14px 14px 12px;gap:10px;margin-top:34dvh}#menu .top .rule,#card~.credit{display:none}h1{font-size:24px;padding-bottom:0}#card,#lobby{gap:10px}#edbody{height:clamp(120px,calc(66dvh - 322px),240px)}#inv button{width:62px;height:66px}#inv img{width:36px;height:36px}#dashwrap{bottom:92px}#say{top:36%}#board{top:70px;width:150px}#board li{height:24px;font-size:12px}#feed{top:66px}#end{bottom:300px}}
+@media(max-width:760px){#menu{align-items:end;padding:0}#menu form{width:100%;padding:14px 14px 12px;gap:10px;margin-top:34dvh}#menu .top .rule,#card~.credit{display:none}h1{font-size:24px;padding-bottom:0}#card,#lobby{gap:10px}#edbody{height:clamp(120px,calc(66dvh - 322px),240px)}#inv button{width:62px;height:66px}#inv img{width:36px;height:36px}#dashwrap{bottom:92px}#hp{left:16px;bottom:26px;transform:none}#hp i{width:17px;height:12px}#say{top:36%}#board{top:70px;width:150px}#board li{height:24px;font-size:12px}#end{bottom:300px}}
 @media(max-height:480px){#board li:nth-child(n+5){display:none}#menu form{margin-top:0}#end{bottom:20px}.pad #duck{bottom:204px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
@@ -139,7 +142,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 <body>
 <canvas id="view" aria-label="ساحة اللعب"></canvas>
 <section id="menu"><form autocomplete="off">
-  <div class="top"><h1>حرب المكتب</h1><p class="rule">احدف أدوات المكتب على زمايلك واتفادى اللي جاي عليك. اللي يتخبط يخرج، وآخر واحد واقف يكسب الجولة.</p></div>
+  <div class="top"><h1>حرب المكتب</h1><p class="rule">هات أي حاجة من على المكاتب واحدفها على زمايلك، ولو إيدك فاضية اضرب. اللي خبطاته تخلص يخرج، وآخر واحد واقف يكسب الجولة.</p></div>
   <div id="card">
   <div class="two"><div><label class="lab" for="name">اسمك</label><input id="name" maxlength="18" placeholder="اكتب اسمك"></div><div><label class="lab" for="dept">القسم</label><select id="dept"></select></div></div>
   <p id="need" role="alert" hidden>اكتب اسمك الأول عشان زمايلك يعرفوك</p>
@@ -152,6 +155,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
   <fieldset><legend>الدور (كل دور غرفة لعب منفصلة)</legend><div id="floors" class="seg"></div></fieldset>
   <fieldset><legend>طريقة اللعب</legend><div id="mode" class="seg"></div></fieldset>
   <div class="two"><fieldset><legend>موظفين كمبيوتر</legend><div id="bots" class="seg"></div></fieldset><fieldset><legend>خبطات قبل الخروج</legend><div id="lives" class="seg"></div></fieldset></div>
+  <fieldset><legend>التحكم (سهل: التصويب والكاميرا بيساعدوك)</legend><div id="ctl" class="seg"></div></fieldset>
   <button id="go" disabled>بنفتح المكتب...</button>
   <div class="inv"><p id="live">بنجهز الاتصال...</p><claude-share></claude-share></div>
   </div>
@@ -159,10 +163,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 </form></section>
 <div id="wait" role="status" hidden>بنركّب شكلك...</div>
 <div class="hud">
-  <div id="lock"></div><div id="cross"></div><div id="threat"></div><div id="hint" class="keys"><b>E</b> <span>امسكها</span></div><div id="hurt"></div>
+  <div id="lock"></div><div id="mark"></div><div id="cross"></div><div id="threat"></div><div id="hint" class="keys"><b>E</b> <span>امسكها</span></div><div id="hurt"></div>
   <div id="top"><div id="time">—</div><div id="net"></div></div>
   <button id="map" aria-label="خريطة المكتب"><canvas></canvas><b><i></i><span></span></b></button><ol id="board"></ol><ul id="feed"></ul><button id="menuBtn" aria-label="القائمة"></button>
-  <div id="dashwrap"><div id="dashbar"></div></div><div id="inv"></div>
+  <div id="hp"></div><div id="dashwrap"><div id="dashbar"></div></div><div id="inv"></div>
   <div id="say" role="status" hidden></div><div id="spec" hidden>بتتفرج على <b></b></div>
   <div id="end" hidden><img alt=""><div><h2></h2><p></p></div></div>
   <div class="pad"><div id="stick"><i></i></div><button id="fire">احدف</button><button id="dash">تفادي</button><button id="grab">امسك</button><button id="duck">انزل</button></div>
@@ -170,9 +174,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 <div id="pause"><div>
   <h2>استراحة شاي</h2>
   <button id="resume">كمّل لعب</button>
-  <dl class="keys"><dt>W A S D</dt><dd>حركة</dd><dt>الماوس</dt><dd>توجيه، ودوس مطوّل لحدفة أقوى</dd><dt>M</dt><dd>خريطة المكتب</dd><dt>Space</dt><dd>تفادي سريع</dd><dt>E</dt><dd>امسك الحاجة وهي جاية عليك. ومعاك صينية أو دوسيه: خليك ضاغط عشان تصد</dd><dt>كليك وانت قريب</dt><dd>اضرب باللي في إيدك، أو زق لو إيدك فاضية</dd><dt>C أو كليك يمين</dt><dd>انزل ورا البارتشن</dd><dt>Q أو العجلة</dt><dd>بدّل الأداة</dd><dt>V</dt><dd>منظور أول / ثالث</dd></dl>
+  <dl class="keys"><dt>W A S D</dt><dd>حركة</dd><dt>الماوس</dt><dd>توجيه، ودوس مطوّل لحدفة أقوى</dd><dt>M</dt><dd>خريطة المكتب</dd><dt>Space</dt><dd>تفادي سريع</dd><dt>E</dt><dd>امسك الحاجة وهي جاية عليك. ومعاك صينية أو دوسيه: خليك ضاغط عشان تصد</dd><dt>كليك وانت قريب</dt><dd>اضرب باللي في إيدك، أو بونية لو إيدك فاضية</dd><dt>C أو كليك يمين</dt><dd>انزل ورا البارتشن</dd><dt>Q أو العجلة</dt><dd>بدّل الأداة</dd><dt>V</dt><dd>منظور أول / ثالث</dd></dl>
   <label class="lab" for="sens">حساسية التوجيه</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1">
-  <button id="qual"></button><button id="mute"></button><button id="quit">اخرج من المكتب</button>
+  <button id="easy"></button><button id="qual"></button><button id="mute"></button><button id="quit">اخرج من المكتب</button>
 </div></div>
 <script type="module">
 import * as THREE from 'three';

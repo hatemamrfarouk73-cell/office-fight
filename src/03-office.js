@@ -105,7 +105,7 @@ function buildOffice(scene, T) {
     box('white', w / 2 - .32, .06, .02, .4, .58, .54, { r: .006 }); for (let i = 0; i < 3; i++) { box('white', w / 2 - .32, .075 + i * .19, .295, .385, .18, .012, { r: .003 }); box('alu', w / 2 - .32, .2 + i * .19, .306, .13, .01, .012); }
     if (o.bare) return;
     const i = rnd() * 6 | 0, f = rnd() < .5 ? -1 : 1; monitor(0, -.17, i); if (rnd() < .3) monitor(-.6, -.15, (i + 2) % 6);
-    spot(3, 0, .75, .14, (rnd() - .5) * .08); spot(6, .32, .75, .15, .2);
+    spot(3, 0, .75, .14, (rnd() - .5) * .08); spot(6, .32, .75, .15, .2); spot(10, -.3, .75, .27);
     papers(-.45, .13); pens(f * .66, -.24); if (rnd() < .5) phone(.6, .1); else { spot([1, 5, 7, 8][rnd() * 4 | 0], .58, .75, .1, rnd() * 3); }
     if (rnd() < .6) spot(2, -.68, .75, .06); if (rnd() < .45) spot(4, -f * .62, .75, -.2, rnd() * .5); else if (rnd() < .5) plant(-f * .64, -.22, .3, .75);
     if (!o.noChair) chair((rnd() - .5) * .3, .72, (rnd() - .5) * 1.1);

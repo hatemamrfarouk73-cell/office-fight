@@ -13,7 +13,7 @@ const merge = l => mergeGeometries(l.map(g => g.index ? g.toNonIndexed() : g), f
 // spin rad/s, flat = spins like a frisbee, bounce, slide = speed kept per floor touch, mass 0..1 = how hard it lands,
 // wind = seconds to full power, cool = seconds between throws, style = arm movement
 const ITEMS = [
-  { ar: 'كورة ورق', v: 15, k: .075, glide: 0, wob: 1, spin: 9, bounce: .22, slide: .45, mass: .08, wind: .2, cool: .32, style: 'flick', r: .07, lift: .05, snd: 'paper' },
+  { ar: 'إيدك', fist: true, v: 15, k: .075, glide: 0, wob: 1, spin: 9, bounce: .22, slide: .45, mass: .3, wind: .2, cool: .32, style: 'flick', r: .07, lift: .05, snd: 'paper' }, // 0 = nothing in hand, so a punch
   { ar: 'دباسة', v: 17.5, k: .006, glide: 0, wob: 0, spin: 15, bounce: .2, slide: .62, mass: .7, wind: .34, cool: .6, style: 'over', r: .08, lift: .035, snd: 'metal' },
   { ar: 'كوباية شاي', v: 14, k: .01, glide: 0, wob: 0, spin: 5, bounce: .1, slide: .4, mass: .6, wind: .4, cool: .7, style: 'over', brk: true, r: .08, lift: .055, snd: 'glass' },
   { ar: 'كيبورد', v: 13.5, k: .02, glide: .3, wob: 0, spin: 12, flat: true, bounce: .16, slide: .7, mass: 1, wind: .5, cool: .85, style: 'side', r: .16, lift: .014, snd: 'plastic' },
@@ -23,6 +23,7 @@ const ITEMS = [
   { ar: 'بكرة لزق', v: 16, k: .008, glide: 0, wob: 0, spin: 13, bounce: .42, slide: .86, mass: .5, wind: .32, cool: .6, style: 'over', r: .08, lift: .037, snd: 'plastic' },
   { ar: 'سماعة التليفون', v: 15.5, k: .012, glide: 0, wob: 0, spin: 11, bounce: .2, slide: .6, mass: .75, wind: .38, cool: .7, style: 'over', r: .1, lift: .025, snd: 'plastic' },
   { ar: 'صينية', v: 14.5, k: .018, glide: .45, wob: 0, spin: 16, flat: true, bounce: .34, slide: .8, mass: .8, wind: .45, cool: .8, style: 'side', guard: 3, r: .15, lift: .004, snd: 'metal' },
+  { ar: 'كورة ورق', v: 15, k: .075, glide: 0, wob: 1, spin: 9, bounce: .22, slide: .45, mass: .08, wind: .2, cool: .32, style: 'flick', r: .07, lift: .05, snd: 'paper' },
 ];
 function buildItems() {
   const std = (rough, metal = 0, o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, ...o });
@@ -47,5 +48,6 @@ function buildItems() {
     () => { const l = [paint(rb(.19, .024, .034, .011), '#2a2d33'), paint(mv(cyl(.027, .025, .03, 24), -.08, -.012), '#2a2d33'), paint(mv(cyl(.027, .025, .03, 24), .08, -.012), '#2a2d33')]; return [merge(l), std(.38)]; },
     () => { const g = new THREE.LatheGeometry([[0, 0], [.165, 0], [.18, .014], [.2, .018], [.199, .022], [.177, .018], [.162, .005], [0, .004]].map(p => new THREE.Vector2(...p)), 48); g.scale(1, 1, .74); return [merge([paint(g, '#cdd2d6')]), std(.26, .8, { side: THREE.DoubleSide })]; },
   ];
+  make.push(make[0]);
   make.forEach((f, i) => { const [g, m] = f(); g.computeBoundingSphere(); ITEMS[i].geo = g; ITEMS[i].mat = m; });
 }

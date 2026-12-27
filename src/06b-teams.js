@@ -25,7 +25,7 @@ function winner() { if (!/^t[01]$/.test(G.win || '')) return ents.get(G.win); co
 const won = e => G.tm ? G.win === 't' + side(e) : G.win === keyOf(e);
 
 /* ---------- catching ---------- */
-const GRAB = .36, GRAB_CD = .95;
+const GRAB = .45, GRAB_CD = .95;
 const facing = (e, s) => { const dx = s.p.x - e.x, dz = s.p.z - e.z; return -Math.sin(e.yaw) * dx - Math.cos(e.yaw) * dz > -.05 && -Math.sin(e.yaw) * s.v.x - Math.cos(e.yaw) * s.v.z < 0; };
 function catches(e, s) { return e.grab > 0 && facing(e, s) && Math.hypot(s.p.x - e.x, s.p.z - e.z) < .95 && s.p.y < height(e) + .35 && s.p.y > .1; }
 function caught(e, s) { // decided by whoever owns this body
