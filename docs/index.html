@@ -884,20 +884,42 @@ function nameTag(name, color, dept) {
 }
 /* ---------- synthesised sound ---------- */
 const Snd = {
-  ctx: null, on: true,
-  start() { if (this.ctx) { this.ctx.resume?.(); return; } try { const c = this.ctx = new (self.AudioContext || self.webkitAudioContext)(); this.out = c.createDynamicsCompressor(); this.master = c.createGain(); this.master.gain.value = this.on ? .8 : 0; this.out.connect(this.master).connect(c.destination); const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.nb = n;
+  ctx: null, on: true, floor: 0, boost: 1,
+  start() { try { navigator.audioSession.type = 'playback'; } catch { } if (this.ctx) { this.ctx.resume?.(); return; } try { // 'playback' keeps an iPhone audible with its side switch on silent
+    const c = this.ctx = new (self.AudioContext || self.webkitAudioContext)(); this.out = c.createDynamicsCompressor(); this.master = c.createGain(); this.master.gain.value = this.on ? .8 : 0; this.out.connect(this.master).connect(c.destination); const n = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.nb = n;
     const s = c.createBufferSource(); s.buffer = n; s.loop = true; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240; const g = c.createGain(); g.gain.value = .035; s.connect(f).connect(g).connect(this.out); s.start(); } catch { this.ctx = null; } },
   mute(m) { this.on = !m; if (this.master) this.master.gain.value = m ? 0 : .8; },
-  at(p) { const l = this.ear; if (!p || !l) return [1, 0]; const dx = p.x - l.x, dz = p.z - l.z, d = Math.hypot(dx, dz); return [1 / (1 + d * d * .025), Math.max(-1, Math.min(1, (dx * Math.cos(l.yaw) - dz * Math.sin(l.yaw)) / (d + 1.5)))]; },
-  noise(p, { f = 1200, q = 1, a = .3, d = .12, type = 'bandpass', to }) { const c = this.ctx; if (!c) return; const [v, pan] = this.at(p), t = c.currentTime, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), pn = c.createStereoPanner(); s.buffer = this.nb; fl.type = type; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d); fl.Q.value = q; g.gain.setValueAtTime(a * v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); pn.pan.value = pan; s.connect(fl).connect(g).connect(pn).connect(this.out); s.start(t, Math.random()); s.stop(t + d + .02); },
+  at(p) { const l = this.ear; if (!p || !l) return [this.boost, 0]; const dx = p.x - l.x, dz = p.z - l.z, d = Math.hypot(dx, dz); return [this.boost * Math.max(this.floor, 1 / (1 + d * d * .025)), Math.max(-1, Math.min(1, (dx * Math.cos(l.yaw) - dz * Math.sin(l.yaw)) / (d + 1.5)))]; },
+  noise(p, { f = 1200, q = 1, a = .3, d = .12, type = 'bandpass', to, w = 0 }) { const c = this.ctx; if (!c) return; const [v, pan] = this.at(p), t = c.currentTime + w, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(), pn = c.createStereoPanner(); s.buffer = this.nb; fl.type = type; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d); fl.Q.value = q; g.gain.setValueAtTime(a * v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); pn.pan.value = pan; s.connect(fl).connect(g).connect(pn).connect(this.out); s.start(t, Math.random()); s.stop(t + d + .02); },
   tone(p, { f = 440, to, a = .2, d = .15, type = 'sine', w = 0 }) { const c = this.ctx; if (!c) return; const [v, pan] = this.at(p), t = c.currentTime + w, o = c.createOscillator(), g = c.createGain(), pn = c.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(a * v, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + d); pn.pan.value = pan; o.connect(g).connect(pn).connect(this.out); o.start(t); o.stop(t + d + .02); },
   whoosh(p, m = .5) { this.noise(p, { f: 1100 - m * 800, to: 2600 - m * 1700, q: 1.3, a: .12 + m * .34, d: .13 + m * .16 }); },
   land(k, p, v = 1) { const a = Math.min(1, v); if (k == 'paper') this.noise(p, { f: 3400, a: .16 * a, d: .07 }); else if (k == 'metal') { this.noise(p, { f: 2600, a: .3 * a, d: .06 }); this.tone(p, { f: 1850, a: .1 * a, d: .12, type: 'triangle' }); } else if (k == 'glass') { [2300, 3150, 4120].forEach((f, i) => this.tone(p, { f: f * (1 + Math.random() * .04), a: .1 * a, d: .22 - i * .04 })); this.noise(p, { f: 5200, a: .16 * a, d: .08 }); } else if (k == 'wood') { this.tone(p, { f: 170, to: 80, a: .35 * a, d: .11 }); this.noise(p, { f: 700, a: .26 * a, d: .08 }); } else { this.noise(p, { f: 1700, a: .3 * a, d: .06 }); this.tone(p, { f: 420, to: 260, a: .1 * a, d: .06, type: 'square' }); } },
+  // an object meeting a body: a sharp slap that small speakers can carry, the weight under it, then whatever the object itself does
+  hit(p, item, who, close) {
+    if (!this.ctx) return; const it = ITEMS[item], m = it.mass, r = () => .94 + Math.random() * .12; this.floor = close ? .8 : .12; this.boost = 2.3;
+    this.noise(p, { f: 3200, q: .6, a: .25 + m * .35, d: .018 }); this.noise(p, { f: (1250 - m * 550) * r(), q: .9, a: .5 + m * .9, d: .07 + m * .06 }); this.tone(p, { f: (430 - m * 150) * r(), to: 130, a: .16 + m * .34, d: .08 + m * .07, type: 'triangle' }); this.tone(p, { f: 190 - m * 60, to: 55, a: .2 + m * .5, d: .12 + m * .14 });
+    const grains = (n, f, a, d, gap) => { for (let i = 0; i < n; i++) this.noise(p, { f: f * (.7 + Math.random() * .6), q: 2, a: a * (1 - i / n * .7), d, w: .02 + i * gap * r() }); };
+    if (item == 0) grains(7, 4200, .22, .025, .016); // crumpled paper
+    else if (it.snd == 'metal') { [1240, 2130, 3370].forEach((f, i) => this.tone(p, { f: f * r(), a: .2 - i * .05, d: .2 - i * .04, type: 'triangle' })); grains(2, 2600, .3, .03, .07); }
+    else if (it.snd == 'glass') { grains(9, 5200, .32, .05, .022); for (let i = 0; i < 7; i++) this.tone(p, { f: 2200 + Math.random() * 3400, a: .11, d: .16, w: .01 + i * .03 * r() }); }
+    else if (it.snd == 'wood') { this.noise(p, { f: 850, q: .5, a: 1, d: .05 }); grains(10, 3000, .2, .05, .04); } // a flat slap, then loose pages
+    else if (item == 3) { this.tone(p, { f: 760 * r(), to: 420, a: .2, d: .05, type: 'square' }); grains(9, 2300, .4, .018, .03); } // keys rattling off
+    else if (item == 8) { this.tone(p, { f: 900, to: 520, a: .16, d: .05, type: 'square' }); for (let i = 0; i < 6; i++) this.tone(p, { f: i % 2 ? 1720 : 1420, a: .12 * (1 - i / 8), d: .09, w: .06 + i * .045, type: 'triangle' }); } // the bell inside
+    else { this.tone(p, { f: 1050 * r(), to: 560, a: .18, d: .045, type: 'square' }); grains(2, 2000, .35, .02, .06); }
+    this.voice(p, who, m); this.floor = 0; this.boost = 1;
+  },
+  voice(p, { f = false, k = 0 }, m) { // a short "ah!", a little different for every person
+    const c = this.ctx, [v, pan] = this.at(p), t = c.currentTime + .045, d = .16 + m * .16, f0 = (f ? 265 : 135) * (.88 + k % 7 * .04) * (.96 + Math.random() * .08), s = c.createOscillator(), br = c.createBufferSource(), bg = c.createGain(), g = c.createGain(), pn = c.createStereoPanner(), z = f ? 1.17 : 1;
+    s.type = 'sawtooth'; s.frequency.setValueAtTime(f0 * 1.05, t); s.frequency.linearRampToValueAtTime(f0 * (1.25 + m * .25), t + d * .22); s.frequency.exponentialRampToValueAtTime(f0 * .72, t + d); br.buffer = this.nb; bg.gain.value = .12; br.connect(bg);
+    for (const [q, a, b] of [[760, 1, 7], [1280, .62, 9], [2600, .26, 9], [3500, .12, 9]]) { const l = c.createBiquadFilter(), h = c.createGain(); l.type = 'bandpass'; l.frequency.setValueAtTime(q * z, t); l.frequency.linearRampToValueAtTime(q * z * .8, t + d); l.Q.value = b; h.gain.value = a; s.connect(l); bg.connect(l); l.connect(h).connect(g); }
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime((.45 + m * .75) * v, t + .018); g.gain.setValueAtTime((.45 + m * .75) * v, t + d * .35); g.gain.exponentialRampToValueAtTime(.0001, t + d); pn.pan.value = pan; g.connect(pn).connect(this.out); s.start(t); br.start(t, Math.random()); s.stop(t + d + .03); br.stop(t + d + .03);
+  },
   thud(p, m = .5) { this.tone(p, { f: 230 - m * 100, to: 90 - m * 48, a: .15 + m * .75, d: .1 + m * .16 }); this.noise(p, { f: 1500 - m * 1000, a: .2 + m * .4, d: .07 + m * .07, type: 'lowpass' }); },
   step(p, hard) { this.noise(p, { f: hard ? 1300 : 320, a: hard ? .07 : .12, d: .06, q: .8, type: hard ? 'bandpass' : 'lowpass' }); },
   pick() { this.tone(null, { f: 620, to: 930, a: .09, d: .09, type: 'triangle' }); }, beep(hi) { this.tone(null, { f: hi ? 988 : 659, a: .16, d: hi ? .4 : .14, type: 'triangle' }); },
-  win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(null, { f, a: .16, d: .32, type: 'triangle', w: i * .12 })); }, lose() { [392, 330, 262].forEach((f, i) => this.tone(null, { f, a: .15, d: .32, type: 'triangle', w: i * .16 })); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(null, { f, a: .16, d: .32, type: 'triangle', w: i * .12 })); }, lose(at = 0) { [392, 330, 262].forEach((f, i) => this.tone(null, { f, a: .15, d: .32, type: 'triangle', w: at + i * .16 })); },
 };
+for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, () => { const c = Snd.ctx; if (c && c.state != 'running') c.resume?.().catch?.(() => { }); }, { passive: true }); // phones suspend audio after a call or a lock
 /* ---------- live room ----------
    Everything travels as presence, which every admitted viewer may send. Each page is
    the judge of its own hits; the longest-present page also runs the clock and the bots. */
@@ -977,7 +999,7 @@ function stepShots(dt) {
       }
       if (s.live && G.ph == 'p') for (const e of ents.values()) {
         if (e.id === s.owner || !alive(e) || e.safe > 0 || !isFinite(e.x + e.z + s.p.x)) continue; const top = height(e), dx = s.p.x - e.x, dz = s.p.z - e.z, rr = .3 + it.r * .8; if (dx * dx + dz * dz > rr * rr || s.p.y > top + it.r * .5 || s.p.y < .05) continue;
-        s.live = false; const imp = s.v.clone(); s.v.multiplyScalar(-it.bounce * .8); s.v.y += .6 + it.bounce * 3; Snd.thud(s.p, it.mass); Snd.land(it.snd, s.p, 1); FX.burst(s.p, s.item, it.pages ? 26 : 5 + it.mass * 12 | 0); if (it.brk) smash(s);
+        s.live = false; const imp = s.v.clone(); s.v.multiplyScalar(-it.bounce * .8); s.v.y += .6 + it.bounce * 3; hitSound(e, ents.get(s.owner), s.item, s.p); FX.burst(s.p, s.item, it.pages ? 26 : 5 + it.mass * 12 | 0); if (it.brk) smash(s);
         if (e.kind == 'me' || (e.kind == 'bot' && isHost())) takeHit(e, s.owner, s.item, imp); else e.person.flinch = .4 + it.mass * .6; break;
       }
     }
@@ -993,8 +1015,10 @@ function takeHit(e, by, item, imp) {
   e.lives--; e.safe = 1.3; events.h.push([seq++, e.kind == 'me' ? '' : e.id, by === Net.id ? '' : by, item]); if (events.h.length > 6) events.h.shift(); if (e.lives <= 0) e.alive = false;
   const m = ITEMS[item].mass, l = Math.hypot(imp.x, imp.z) || 1; e.vx += imp.x / l * m * 5; e.vz += imp.z / l * m * 5; const fw = -Math.sin(e.yaw) * imp.x - Math.cos(e.yaw) * imp.z; e.person.fallDir = fw > 0 ? -1 : 1; showHit(e, ents.get(by), item);
 }
+// heard once per hit, whether this page saw the contact or only learned of it from the other player's page
+function hitSound(e, by, item, p) { const t = performance.now(); if (t - (e.heard || -9e9) < 900) return; e.heard = t; Snd.hit(p || { x: e.x, z: e.z }, item, { f: e.av ? e.av[0] === 1 : CHARS[e.char]?.g == 'f', k: hash(e.id) }, e.kind == 'me' || by?.kind == 'me'); }
 function showHit(e, by, item) {
-  if (!e) return; const mass = ITEMS[item].mass; e.person.flinch = .4 + mass * .6; UI.feed(by, e, item); if (e.kind == 'me') { UI.hurt(by, item); Snd.lose(); shake = .15 + mass * .4; buzz(60 + mass * 160); if (!e.alive) document.body.classList.add('out'); } else if (by && by.kind == 'me') { UI.scored(e); buzz(25 + mass * 45); } UI.dirty = true;
+  if (!e) return; hitSound(e, by, item); const mass = ITEMS[item].mass; e.person.flinch = .4 + mass * .6; UI.feed(by, e, item); if (e.kind == 'me') { UI.hurt(by, item); shake = .15 + mass * .4; buzz(60 + mass * 160); if (!e.alive) Snd.lose(.35); if (!e.alive) document.body.classList.add('out'); } else if (by && by.kind == 'me') { UI.scored(e); buzz(25 + mass * 45); } UI.dirty = true;
 }
 
 /* pick-ups */
@@ -1304,7 +1328,7 @@ async function boot() {
   const good = await loadPeople(p => { go.textContent = 'الموظفين في الطريق ' + ar(Math.round(p * 100)) + '٪'; }); if (!Object.keys(models).length || !clips) { go.textContent = 'تعذر تحميل الشخصيات، حدّث الصفحة'; return; }
   menuDoll(); ready = true; go.disabled = false; go.textContent = 'ادخل المكتب'; self.__ready = good;
 }
-self.__game = { G, ents, shots, opt, Net, get me() { return me; }, tick, play, quit, spots, colliders, UI, inv, get camera() { return camera; }, get renderer() { return renderer; }, get scene() { return scene; }, setFire: v => firing = v, near, extras };
+self.__game = { Snd, G, ents, shots, opt, Net, get me() { return me; }, tick, play, quit, spots, colliders, UI, inv, get camera() { return camera; }, get renderer() { return renderer; }, get scene() { return scene; }, setFire: v => firing = v, near, extras };
 boot();
 </script>
 </body>

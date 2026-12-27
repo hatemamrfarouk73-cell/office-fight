@@ -152,5 +152,5 @@ async function boot() {
   const good = await loadPeople(p => { go.textContent = 'الموظفين في الطريق ' + ar(Math.round(p * 100)) + '٪'; }); if (!Object.keys(models).length || !clips) { go.textContent = 'تعذر تحميل الشخصيات، حدّث الصفحة'; return; }
   menuDoll(); ready = true; go.disabled = false; go.textContent = 'ادخل المكتب'; self.__ready = good;
 }
-self.__game = { G, ents, shots, opt, Net, get me() { return me; }, tick, play, quit, spots, colliders, UI, inv, get camera() { return camera; }, get renderer() { return renderer; }, get scene() { return scene; }, setFire: v => firing = v, near, extras };
+self.__game = { Snd, G, ents, shots, opt, Net, get me() { return me; }, tick, play, quit, spots, colliders, UI, inv, get camera() { return camera; }, get renderer() { return renderer; }, get scene() { return scene; }, setFire: v => firing = v, near, extras };
 boot();

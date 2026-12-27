@@ -52,7 +52,7 @@ function stepShots(dt) {
       }
       if (s.live && G.ph == 'p') for (const e of ents.values()) {
         if (e.id === s.owner || !alive(e) || e.safe > 0 || !isFinite(e.x + e.z + s.p.x)) continue; const top = height(e), dx = s.p.x - e.x, dz = s.p.z - e.z, rr = .3 + it.r * .8; if (dx * dx + dz * dz > rr * rr || s.p.y > top + it.r * .5 || s.p.y < .05) continue;
-        s.live = false; const imp = s.v.clone(); s.v.multiplyScalar(-it.bounce * .8); s.v.y += .6 + it.bounce * 3; Snd.thud(s.p, it.mass); Snd.land(it.snd, s.p, 1); FX.burst(s.p, s.item, it.pages ? 26 : 5 + it.mass * 12 | 0); if (it.brk) smash(s);
+        s.live = false; const imp = s.v.clone(); s.v.multiplyScalar(-it.bounce * .8); s.v.y += .6 + it.bounce * 3; hitSound(e, ents.get(s.owner), s.item, s.p); FX.burst(s.p, s.item, it.pages ? 26 : 5 + it.mass * 12 | 0); if (it.brk) smash(s);
         if (e.kind == 'me' || (e.kind == 'bot' && isHost())) takeHit(e, s.owner, s.item, imp); else e.person.flinch = .4 + it.mass * .6; break;
       }
     }
@@ -68,8 +68,10 @@ function takeHit(e, by, item, imp) {
   e.lives--; e.safe = 1.3; events.h.push([seq++, e.kind == 'me' ? '' : e.id, by === Net.id ? '' : by, item]); if (events.h.length > 6) events.h.shift(); if (e.lives <= 0) e.alive = false;
   const m = ITEMS[item].mass, l = Math.hypot(imp.x, imp.z) || 1; e.vx += imp.x / l * m * 5; e.vz += imp.z / l * m * 5; const fw = -Math.sin(e.yaw) * imp.x - Math.cos(e.yaw) * imp.z; e.person.fallDir = fw > 0 ? -1 : 1; showHit(e, ents.get(by), item);
 }
+// heard once per hit, whether this page saw the contact or only learned of it from the other player's page
+function hitSound(e, by, item, p) { const t = performance.now(); if (t - (e.heard || -9e9) < 900) return; e.heard = t; Snd.hit(p || { x: e.x, z: e.z }, item, { f: e.av ? e.av[0] === 1 : CHARS[e.char]?.g == 'f', k: hash(e.id) }, e.kind == 'me' || by?.kind == 'me'); }
 function showHit(e, by, item) {
-  if (!e) return; const mass = ITEMS[item].mass; e.person.flinch = .4 + mass * .6; UI.feed(by, e, item); if (e.kind == 'me') { UI.hurt(by, item); Snd.lose(); shake = .15 + mass * .4; buzz(60 + mass * 160); if (!e.alive) document.body.classList.add('out'); } else if (by && by.kind == 'me') { UI.scored(e); buzz(25 + mass * 45); } UI.dirty = true;
+  if (!e) return; hitSound(e, by, item); const mass = ITEMS[item].mass; e.person.flinch = .4 + mass * .6; UI.feed(by, e, item); if (e.kind == 'me') { UI.hurt(by, item); shake = .15 + mass * .4; buzz(60 + mass * 160); if (!e.alive) Snd.lose(.35); if (!e.alive) document.body.classList.add('out'); } else if (by && by.kind == 'me') { UI.scored(e); buzz(25 + mass * 45); } UI.dirty = true;
 }
 
 /* pick-ups */
