@@ -9,17 +9,19 @@ const cyl = (a, b, h, s = 24, open = false) => new THREE.CylinderGeometry(a, b, 
 const mv = (g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
 const merge = l => mergeGeometries(l.map(g => g.index ? g.toNonIndexed() : g), false);
 
-// lift = distance from the centre to the resting face; r = collision radius
+// v launch speed (m/s), k air drag (1/m), glide share of gravity a flat object cancels at speed, wob flutter,
+// spin rad/s, flat = spins like a frisbee, bounce, slide = speed kept per floor touch, mass 0..1 = how hard it lands,
+// wind = seconds to full power, cool = seconds between throws, style = arm movement
 const ITEMS = [
-  { ar: 'كورة ورق', v: 17, r: .07, drag: .32, lift: .05, snd: 'paper', cool: .55 },
-  { ar: 'دباسة', v: 20, r: .08, drag: .05, lift: .035, snd: 'metal', cool: .7 },
-  { ar: 'كوباية شاي', v: 18, r: .08, drag: .07, lift: .055, snd: 'glass', cool: .7 },
-  { ar: 'كيبورد', v: 17, r: .16, drag: .12, lift: .014, snd: 'plastic', cool: .9 },
-  { ar: 'دوسيه', v: 16, r: .17, drag: .12, lift: .04, snd: 'wood', cool: .9 },
-  { ar: 'آلة حاسبة', v: 20, r: .09, drag: .06, lift: .013, snd: 'plastic', cool: .7 },
-  { ar: 'ماوس', v: 21, r: .07, drag: .05, lift: .018, snd: 'plastic', cool: .6 },
-  { ar: 'بكرة لزق', v: 20, r: .08, drag: .06, lift: .037, snd: 'plastic', cool: .7 },
-  { ar: 'سماعة التليفون', v: 19, r: .1, drag: .05, lift: .025, snd: 'plastic', cool: .8 },
+  { ar: 'كورة ورق', v: 15, k: .075, glide: 0, wob: 1, spin: 9, bounce: .22, slide: .45, mass: .08, wind: .2, cool: .32, style: 'flick', r: .07, lift: .05, snd: 'paper' },
+  { ar: 'دباسة', v: 17.5, k: .006, glide: 0, wob: 0, spin: 15, bounce: .2, slide: .62, mass: .7, wind: .34, cool: .6, style: 'over', r: .08, lift: .035, snd: 'metal' },
+  { ar: 'كوباية شاي', v: 14, k: .01, glide: 0, wob: 0, spin: 5, bounce: .1, slide: .4, mass: .6, wind: .4, cool: .7, style: 'over', brk: true, r: .08, lift: .055, snd: 'glass' },
+  { ar: 'كيبورد', v: 13.5, k: .02, glide: .3, wob: 0, spin: 12, flat: true, bounce: .16, slide: .7, mass: 1, wind: .5, cool: .85, style: 'side', r: .16, lift: .014, snd: 'plastic' },
+  { ar: 'دوسيه', v: 12.5, k: .028, glide: .25, wob: .35, spin: 7, flat: true, bounce: .1, slide: .55, mass: .95, wind: .52, cool: .9, style: 'side', pages: true, r: .17, lift: .04, snd: 'wood' },
+  { ar: 'آلة حاسبة', v: 16.5, k: .012, glide: .12, wob: 0, spin: 17, flat: true, bounce: .24, slide: .72, mass: .45, wind: .3, cool: .55, style: 'side', r: .09, lift: .013, snd: 'plastic' },
+  { ar: 'ماوس', v: 19, k: .008, glide: 0, wob: 0, spin: 18, bounce: .34, slide: .68, mass: .3, wind: .24, cool: .45, style: 'flick', r: .07, lift: .018, snd: 'plastic' },
+  { ar: 'بكرة لزق', v: 16, k: .008, glide: 0, wob: 0, spin: 13, bounce: .42, slide: .86, mass: .5, wind: .32, cool: .6, style: 'over', r: .08, lift: .037, snd: 'plastic' },
+  { ar: 'سماعة التليفون', v: 15.5, k: .012, glide: 0, wob: 0, spin: 11, bounce: .2, slide: .6, mass: .75, wind: .38, cool: .7, style: 'over', r: .1, lift: .025, snd: 'plastic' },
 ];
 function buildItems() {
   const std = (rough, metal = 0, o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, ...o });

@@ -21,3 +21,5 @@ os.makedirs('docs',exist_ok=True)
 open('docs/index.html','w',encoding='utf8').write(head+'self.__public = true;\n'+rd('public-room.js')+''.join(parts)+end)
 shutil.copytree('assets','docs/assets',dirs_exist_ok=True);open('docs/.nojekyll','w').close()
 P
+# stop here if the joined script does not parse
+command -v node >/dev/null && { t=$(mktemp -d); sed -n '/^<script type="module">/,/^<\/script>/p' docs/index.html | sed '1d;$d' > "$t/a.mjs"; node --check "$t/a.mjs"; r=$?; rm -r "$t"; exit $r; }
