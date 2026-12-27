@@ -101,6 +101,7 @@ legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:b
 #inv img{width:46px;height:46px}
 #inv span{white-space:nowrap;font-size:12px}
 #inv small{font-size:8px;letter-spacing:2px;color:var(--gold);line-height:1}.close #cross{border-color:var(--gold);transform:scale(1.5)}.close .pad #fire{background:var(--gold);color:var(--ink)}
+#inv button{position:relative}#inv em{position:absolute;top:3px;left:5px;font:800 13px inherit;font-family:inherit;color:#fff;background:#c0202b;border-radius:3px;padding:0 4px}
 #inv .on{background:var(--paper);color:var(--ink);font-weight:700}
 #hp{position:fixed;bottom:115px;left:50%;transform:translateX(-50%);display:flex;gap:4px}#hp i{width:15px;height:9px;border-radius:2px;background:rgba(16,30,36,.6);border:1px solid rgba(255,255,255,.7)}#hp .on{background:#e5484d}.out #hp{display:none}
 .empty:not(.close) .pad #fire{opacity:.6}
@@ -128,13 +129,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 .touch .pad{display:block}
 .pad button{position:fixed;border:2px solid rgba(255,255,255,.75);background:rgba(16,30,36,.5);color:#fff;border-radius:50%;width:66px;height:66px;font-weight:700;font-size:14px;padding:0;touch-action:none}
 .pad #fire{width:104px;height:104px;right:16px;bottom:100px;background:rgba(192,32,43,.85);font-size:18px}
-.pad #dash{width:74px;height:74px;right:130px;bottom:88px}.pad #duck{right:36px;bottom:216px}.pad #grab{width:76px;height:76px;right:126px;bottom:174px;font-size:16px;border-color:var(--gold)}.catch .pad #grab{background:var(--gold);color:var(--ink);transform:scale(1.18);box-shadow:0 0 0 6px rgba(216,181,106,.45)}.pad #duck.on{background:var(--paper);color:var(--ink)}
+.pad #grab{width:90px;height:90px;right:26px;bottom:220px;font-size:17px;border-color:var(--gold)}.catch .pad #grab{background:var(--gold);color:var(--ink);transform:scale(1.18);box-shadow:0 0 0 6px rgba(216,181,106,.45)}
 #stick{position:fixed;width:104px;height:104px;margin:-52px;border:2px solid rgba(255,255,255,.6);border-radius:50%;opacity:0;pointer-events:none}
 #stick.on{opacity:1}#stick i{position:absolute;inset:28px;background:rgba(255,255,255,.8);border-radius:50%}
 .touch .keys{display:none}
 @media(max-width:760px),(max-height:480px){#map:not(.big){width:118px}#feed{top:180px}}
-@media(max-width:760px){#menu{align-items:end;padding:0}#menu form{width:100%;padding:14px 14px 12px;gap:10px;margin-top:34dvh}#menu .top .rule,#card~.credit{display:none}h1{font-size:24px;padding-bottom:0}#card,#lobby{gap:10px}#edbody{height:clamp(120px,calc(66dvh - 322px),240px)}#inv button{width:62px;height:66px}#inv img{width:36px;height:36px}#dashwrap{bottom:92px}#hp{left:16px;bottom:26px;transform:none}#hp i{width:17px;height:12px}#say{top:36%}#board{top:70px;width:150px}#board li{height:24px;font-size:12px}#end{bottom:300px}}
-@media(max-height:480px){#board li:nth-child(n+5){display:none}#menu form{margin-top:0}#end{bottom:20px}.pad #duck{bottom:204px}}
+@media(max-width:760px){#menu{align-items:end;padding:0}#menu form{width:100%;padding:14px 14px 12px;gap:10px;margin-top:34dvh}#menu .top .rule,#card~.credit{display:none}h1{font-size:24px;padding-bottom:0}#card,#lobby{gap:10px}#edbody{height:clamp(120px,calc(66dvh - 322px),240px)}#inv button{width:62px;height:66px}#inv img{width:36px;height:36px}#dashwrap{bottom:92px}#hp{bottom:103px}#hp i{width:12px}#say{top:36%}#board{top:70px;width:150px}#board li{height:24px;font-size:12px}#end{bottom:300px}}
+@media(max-height:480px){#board li:nth-child(n+5){display:none}#menu form{margin-top:0}#end{bottom:20px}.pad #grab{right:132px;bottom:84px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -169,12 +170,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
   <div id="hp"></div><div id="dashwrap"><div id="dashbar"></div></div><div id="inv"></div>
   <div id="say" role="status" hidden></div><div id="spec" hidden>بتتفرج على <b></b></div>
   <div id="end" hidden><img alt=""><div><h2></h2><p></p></div></div>
-  <div class="pad"><div id="stick"><i></i></div><button id="fire">احدف</button><button id="dash">تفادي</button><button id="grab">امسك</button><button id="duck">انزل</button></div>
+  <div class="pad"><div id="stick"><i></i></div><button id="fire">احدف</button><button id="grab">تفادي</button></div>
 </div>
 <div id="pause"><div>
   <h2>استراحة شاي</h2>
   <button id="resume">كمّل لعب</button>
-  <dl class="keys"><dt>W A S D</dt><dd>حركة</dd><dt>الماوس</dt><dd>توجيه، ودوس مطوّل لحدفة أقوى</dd><dt>M</dt><dd>خريطة المكتب</dd><dt>Space</dt><dd>تفادي سريع</dd><dt>E</dt><dd>امسك الحاجة وهي جاية عليك. ومعاك صينية أو دوسيه: خليك ضاغط عشان تصد</dd><dt>كليك وانت قريب</dt><dd>اضرب باللي في إيدك، أو بونية لو إيدك فاضية</dd><dt>C أو كليك يمين</dt><dd>انزل ورا البارتشن</dd><dt>Q أو العجلة</dt><dd>بدّل الأداة</dd><dt>V</dt><dd>منظور أول / ثالث</dd></dl>
+  <dl class="keys"><dt>W A S D</dt><dd>حركة</dd><dt>الماوس</dt><dd>توجيه، ودوس مطوّل لحدفة أقوى</dd><dt>M</dt><dd>خريطة المكتب</dd><dt>Space</dt><dd>تفادي، ولو الحاجة قربت منك امسكها، ولو معاك صينية أو دوسيه خليك ضاغط عشان تصد</dd><dt>E</dt><dd>امسك أو صد بس</dd><dt>كليك وانت قريب</dt><dd>اضرب باللي في إيدك، أو بونية لو إيدك فاضية</dd><dt>C أو كليك يمين</dt><dd>انزل ورا البارتشن</dd><dt>Q أو العجلة</dt><dd>بدّل الأداة</dd><dt>V</dt><dd>منظور أول / ثالث</dd></dl>
   <label class="lab" for="sens">حساسية التوجيه</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1">
   <button id="easy"></button><button id="qual"></button><button id="mute"></button><button id="quit">اخرج من المكتب</button>
 </div></div>

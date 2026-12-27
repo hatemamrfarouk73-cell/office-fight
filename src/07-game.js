@@ -65,7 +65,7 @@ function stepShots(dt) {
 }
 function smash(s) { s.gone = true; s.live = false; s.rest = true; Snd.land('glass', s.p, 1.4); FX.burst(s.p, 11, 14); FX.burst(s.p, 2, 12); FX.stain(s.p); }
 function takeHit(e, by, item, imp, close = 0) {
-  e.lives--; e.safe = .9; events.h.push([seq++, e.kind == 'me' ? '' : e.id, by === Net.id ? '' : by, item, close]); if (events.h.length > 6) events.h.shift(); if (e.lives <= 0) e.alive = false;
+  e.lives = Math.max(0, e.lives - (ITEMS[item].dmg || 1)); e.safe = .9; events.h.push([seq++, e.kind == 'me' ? '' : e.id, by === Net.id ? '' : by, item, close]); if (events.h.length > 6) events.h.shift(); if (e.lives <= 0) e.alive = false;
   const m = ITEMS[item].mass, l = Math.hypot(imp.x, imp.z) || 1; e.vx += imp.x / l * m * 5; e.vz += imp.z / l * m * 5; const fw = -Math.sin(e.yaw) * imp.x - Math.cos(e.yaw) * imp.z; e.person.fallDir = fw > 0 ? -1 : 1; showHit(e, ents.get(by), item, close);
 }
 // heard once per hit, whether this page saw the contact or only learned of it from the other player's page

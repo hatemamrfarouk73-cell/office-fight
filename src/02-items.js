@@ -16,8 +16,8 @@ const ITEMS = [
   { ar: 'إيدك', fist: true, v: 15, k: .075, glide: 0, wob: 1, spin: 9, bounce: .22, slide: .45, mass: .3, wind: .2, cool: .32, style: 'flick', r: .07, lift: .05, snd: 'paper' }, // 0 = nothing in hand, so a punch
   { ar: 'دباسة', v: 17.5, k: .006, glide: 0, wob: 0, spin: 15, bounce: .2, slide: .62, mass: .7, wind: .34, cool: .6, style: 'over', r: .08, lift: .035, snd: 'metal' },
   { ar: 'كوباية شاي', v: 14, k: .01, glide: 0, wob: 0, spin: 5, bounce: .1, slide: .4, mass: .6, wind: .4, cool: .7, style: 'over', brk: true, r: .08, lift: .055, snd: 'glass' },
-  { ar: 'كيبورد', v: 13.5, k: .02, glide: .3, wob: 0, spin: 12, flat: true, bounce: .16, slide: .7, mass: 1, wind: .5, cool: .85, style: 'side', r: .16, lift: .014, snd: 'plastic' },
-  { ar: 'دوسيه', v: 12.5, k: .028, glide: .25, wob: .35, spin: 7, flat: true, bounce: .1, slide: .55, mass: .95, wind: .52, cool: .9, style: 'side', pages: true, guard: 1, r: .17, lift: .04, snd: 'wood' },
+  { ar: 'كيبورد', v: 13.5, k: .02, glide: .3, wob: 0, spin: 12, flat: true, bounce: .16, slide: .7, mass: 1, wind: .5, cool: .85, dmg: 2, style: 'side', r: .16, lift: .014, snd: 'plastic' },
+  { ar: 'دوسيه', v: 12.5, k: .028, glide: .25, wob: .35, spin: 7, flat: true, bounce: .1, slide: .55, mass: .95, wind: .52, cool: .9, dmg: 2, style: 'side', pages: true, guard: 1, r: .17, lift: .04, snd: 'wood' },
   { ar: 'آلة حاسبة', v: 16.5, k: .012, glide: .12, wob: 0, spin: 17, flat: true, bounce: .24, slide: .72, mass: .45, wind: .3, cool: .55, style: 'side', r: .09, lift: .013, snd: 'plastic' },
   { ar: 'ماوس', v: 19, k: .008, glide: 0, wob: 0, spin: 18, bounce: .34, slide: .68, mass: .3, wind: .24, cool: .45, style: 'flick', r: .07, lift: .018, snd: 'plastic' },
   { ar: 'بكرة لزق', v: 16, k: .008, glide: 0, wob: 0, spin: 13, bounce: .42, slide: .86, mass: .5, wind: .32, cool: .6, style: 'over', r: .08, lift: .037, snd: 'plastic' },
