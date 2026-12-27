@@ -24,6 +24,7 @@ const Snd = {
     else { this.tone(p, { f: 1050 * r(), to: 560, a: .18, d: .045, type: 'square' }); grains(2, 2000, .35, .02, .06); }
     this.voice(p, who, m); this.floor = 0; this.boost = 1;
   },
+  caught(p, item, close) { if (!this.ctx) return; const m = ITEMS[item].mass; this.floor = close ? .8 : .12; this.boost = 1.8; this.noise(p, { f: 1500 - m * 500, q: .7, a: .6, d: .05 }); this.tone(p, { f: 340 - m * 90, to: 190, a: .3, d: .07, type: 'triangle' }); [880, 1320].forEach((f, i) => this.tone(p, { f, a: .1, d: .14, w: .05 + i * .06, type: 'triangle' })); this.floor = 0; this.boost = 1; },
   voice(p, { f = false, k = 0 }, m) { // a short "ah!", a little different for every person
     const c = this.ctx, [v, pan] = this.at(p), t = c.currentTime + .045, d = .16 + m * .16, f0 = (f ? 265 : 135) * (.88 + k % 7 * .04) * (.96 + Math.random() * .08), s = c.createOscillator(), br = c.createBufferSource(), bg = c.createGain(), g = c.createGain(), pn = c.createStereoPanner(), z = f ? 1.17 : 1;
     s.type = 'sawtooth'; s.frequency.setValueAtTime(f0 * 1.05, t); s.frequency.linearRampToValueAtTime(f0 * (1.25 + m * .25), t + d * .22); s.frequency.exponentialRampToValueAtTime(f0 * .72, t + d); br.buffer = this.nb; bg.gain.value = .12; br.connect(bg);
