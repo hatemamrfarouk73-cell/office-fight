@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حرب المكتب</title>
+<meta name="claude:search" content="A realistic 3D multiplayer dodgeball game set in a bright Egyptian office. Players throw staplers, tea glasses, keyboards and folders over the partitions at colleagues and dodge what comes back; whoever is hit is out, last one standing wins the round. Arabic interface, third-person view, computer opponents, keyboard, mouse and touch controls. Also known as office dodgeball or office fight.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14262d;--paper:#fbfaf6;--teal:#24434d;--red:#c0202b;--gold:#d8b56a;--line:#cdd3d2}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#24434d;color:var(--ink);font:400 16px/1.5 Alexandria,Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#menu{position:fixed;inset:0;display:grid;justify-items:start;align-items:center;padding:20px clamp(16px,5vw,72px);overflow:auto;pointer-events:none}
+#menu form{pointer-events:auto;width:min(430px,100%);background:var(--paper);padding:26px 28px 24px;display:grid;gap:15px;box-shadow:0 24px 60px rgba(10,20,25,.42);border-radius:3px}
+h1{margin:0;font-size:46px;line-height:1.1;padding-bottom:12px;font-weight:800;color:var(--teal)}
+#menu p{margin:0}
+.rule{font-weight:500}
+fieldset{border:0;margin:0;padding:0}
+legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:block}
+#name{width:100%;height:46px;border:0;border-bottom:2px solid var(--teal);background:#eef1ef;padding:0 12px;font-size:17px;border-radius:0;user-select:text;-webkit-user-select:text}
+#chars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#chars label{cursor:pointer;text-align:center;font-size:13px;line-height:1.25}
+#chars img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#cfdcdf;border-radius:3px;margin-bottom:4px}
+#chars input,.seg input{position:absolute;opacity:0;width:1px;height:1px}
+#chars input:checked+img{outline:3px solid var(--red);outline-offset:1px}
+#chars input:checked~span{font-weight:700;color:var(--red)}
+#chars input:focus-visible+img{outline:3px solid var(--gold)}
+.seg{display:flex;gap:4px}
+.seg label{flex:1;cursor:pointer}
+.seg span{display:grid;place-items:center;height:44px;background:#e6ebea;border-radius:3px;font-weight:500;white-space:nowrap}
+.seg input:checked+span{background:var(--teal);color:#fff;font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--gold)}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+#go{height:56px;border:0;background:var(--red);color:#fff;font-size:20px;font-weight:800;border-radius:3px;transition:background .15s}
+#go:hover:enabled{background:#a01822}
+#go:disabled{background:#8b9a9e;cursor:progress;font-size:16px;font-weight:700}
+#live{font-size:14px;color:#45575e}
+.inv{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.credit{font-size:13px;color:#5c6b70}
+.hud{display:none}
+.playing .hud{display:block}.playing #menu{display:none}
+#top{position:fixed;top:14px;left:50%;transform:translateX(-50%);text-align:center;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.65)}
+#time{font-size:38px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+#net{font-size:13px;font-weight:500}
+#board{position:fixed;top:14px;right:14px;margin:0;padding:0;list-style:none;display:grid;gap:3px;width:min(210px,42vw)}
+#board li{display:flex;align-items:center;gap:8px;height:28px;padding:0 9px;background:rgba(16,30,36,.62);color:#fff;font-size:13px;border-radius:3px}
+#board i{width:9px;height:9px;border-radius:50%;flex:none}
+#board span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#board small{color:#ff8d84;font-size:9px;letter-spacing:1px}
+#board .me{background:rgba(192,32,43,.82)}
+#board .dead{opacity:.5}#board .dead span{text-decoration:line-through}
+#feed{position:fixed;top:64px;left:14px;margin:0;padding:0;list-style:none;display:grid;gap:4px;justify-items:start}
+#feed li{display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 10px;background:rgba(16,30,36,.72);color:#fff;font-size:13px;border-radius:3px;transition:opacity .4s}
+#feed b{filter:brightness(1.55)}
+#feed img{width:28px;height:28px}#feed .go{opacity:0}
+#menuBtn{position:fixed;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:3px;background:rgba(16,30,36,.62);padding:0}
+#menuBtn::before{content:"";display:block;width:18px;height:12px;margin:auto;border-block:2.5px solid #fff;background:linear-gradient(#fff,#fff) center/100% 2.5px no-repeat}
+#cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid rgba(255,255,255,.92);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#cross::after{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#cross.hit{animation:hit .5s}
+@keyframes hit{0%{transform:scale(1.9);border-color:var(--red);background:rgba(192,32,43,.5)}100%{transform:none}}
+.out #cross,.out #inv,.out #dashwrap,.out .pad{display:none}
+#threat{position:fixed;left:50%;top:50%;width:230px;height:230px;opacity:0;pointer-events:none;transition:opacity .12s}
+#threat::before{content:"";position:absolute;top:0;left:50%;margin-left:-26px;border:26px solid transparent;border-top-width:0;border-bottom:17px solid var(--red);filter:drop-shadow(0 0 3px rgba(0,0,0,.5))}
+#say{position:fixed;left:50%;top:21%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.75);pointer-events:none}
+#say strong{display:block;font-size:clamp(32px,6vw,52px);line-height:1.15;font-weight:800}
+#say span{font-size:17px;font-weight:500}
+#inv{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+#inv button{width:76px;height:78px;border:0;padding:4px 2px;background:rgba(16,30,36,.62);color:#fff;font-size:13px;line-height:1.1;border-radius:3px;display:grid;justify-items:center;align-content:center}
+#inv img{width:46px;height:46px}
+#inv span{white-space:nowrap;font-size:12px}
+#inv .on{background:var(--paper);color:var(--ink);font-weight:700}
+#dashwrap{position:fixed;bottom:104px;left:50%;width:120px;height:5px;margin-left:-60px;background:rgba(16,30,36,.55)}
+#dashbar{height:100%;background:var(--gold);transform-origin:right}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 150px 50px rgba(192,32,43,.85)}
+#hurt.on{animation:hurt 1s}
+@keyframes hurt{0%{opacity:1}100%{opacity:0}}
+#spec{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(16,30,36,.75);color:#fff;padding:10px 18px;border-radius:3px;pointer-events:none;white-space:nowrap}
+#end{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--paper);display:flex;align-items:center;gap:18px;padding:14px 26px 14px 30px;border-radius:3px;box-shadow:0 18px 50px rgba(0,0,0,.4);width:max-content;max-width:94vw}
+#end img{width:84px;height:100px;object-fit:cover;background:#cfdcdf;outline:5px solid var(--gold)}
+#end h2{margin:0;font-size:28px;line-height:1.2;color:var(--teal)}#end p{margin:4px 0 0}
+#end.champ{background:var(--teal);color:#fff}#end.champ h2{color:var(--gold);font-size:40px}
+#pause{position:fixed;inset:0;display:none;place-items:center;background:rgba(16,30,36,.62);padding:16px;overflow:auto}
+.paused #pause{display:grid}
+#pause div{background:var(--paper);width:min(360px,100%);padding:24px;display:grid;gap:10px;border-radius:3px}
+#pause h2{margin:0;font-size:30px;color:var(--teal);line-height:1.2}
+#pause button{height:48px;border:0;background:#e6ebea;border-radius:3px;font-weight:700}
+#pause #resume{background:var(--red);color:#fff}
+#pause input{width:100%;height:32px;accent-color:var(--red)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:14px}dt{font-weight:700}dd{margin:0}
+.pad{display:none}
+.touch .pad{display:block}
+.pad button{position:fixed;border:2px solid rgba(255,255,255,.75);background:rgba(16,30,36,.5);color:#fff;border-radius:50%;width:66px;height:66px;font-weight:700;font-size:14px;padding:0;touch-action:none}
+.pad #fire{width:92px;height:92px;right:18px;bottom:104px;background:rgba(192,32,43,.85);font-size:18px}
+.pad #dash{right:122px;bottom:96px}.pad #duck{right:30px;bottom:210px}.pad #duck.on{background:var(--paper);color:var(--ink)}
+#stick{position:fixed;width:104px;height:104px;margin:-52px;border:2px solid rgba(255,255,255,.6);border-radius:50%;opacity:0;pointer-events:none}
+#stick.on{opacity:1}#stick i{position:absolute;inset:28px;background:rgba(255,255,255,.8);border-radius:50%}
+.touch .keys{display:none}
+@media(max-width:760px){#menu{align-items:end;padding:0}#menu form{width:100%;padding:18px 16px;gap:12px;margin-top:22vh}h1{font-size:36px}#inv button{width:62px;height:66px}#inv img{width:36px;height:36px}#dashwrap{bottom:92px}#board{top:70px;width:150px}#board li{height:24px;font-size:12px}#feed{top:66px}#end{bottom:200px}}
+@media(max-height:480px){#board li:nth-child(n+5){display:none}#menu form{margin-top:0}#end{bottom:20px}.pad #duck{bottom:204px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="ساحة اللعب"></canvas>
+<section id="menu"><form autocomplete="off">
+  <div><h1>حرب المكتب</h1><p class="rule">احدف أدوات المكتب على زمايلك واتفادى اللي جاي عليك. اللي يتخبط يخرج، وآخر واحد واقف يكسب الجولة.</p></div>
+  <div><label class="lab" for="name">اسمك</label><input id="name" maxlength="18" placeholder="اكتب اسمك"></div>
+  <fieldset><legend>هتلعب بمين</legend><div id="chars"></div></fieldset>
+  <fieldset><legend>الدور (كل دور غرفة لعب منفصلة)</legend><div id="floors" class="seg"></div></fieldset>
+  <div class="two"><fieldset><legend>موظفين كمبيوتر</legend><div id="bots" class="seg"></div></fieldset><fieldset><legend>خبطات قبل الخروج</legend><div id="lives" class="seg"></div></fieldset></div>
+  <button id="go" disabled>بنفتح المكتب...</button>
+  <div class="inv"><p id="live">بنجهز الاتصال...</p><claude-share></claude-share></div>
+  <p class="credit">الشخصيات: Microsoft Rocketbox (رخصة MIT)</p>
+</form></section>
+<div class="hud">
+  <div id="cross"></div><div id="threat"></div><div id="hurt"></div>
+  <div id="top"><div id="time">—</div><div id="net"></div></div>
+  <ol id="board"></ol><ul id="feed"></ul><button id="menuBtn" aria-label="القائمة"></button>
+  <div id="dashwrap"><div id="dashbar"></div></div><div id="inv"></div>
+  <div id="say" role="status" hidden></div><div id="spec" hidden>بتتفرج على <b></b></div>
+  <div id="end" hidden><img alt=""><div><h2></h2><p></p></div></div>
+  <div class="pad"><div id="stick"><i></i></div><button id="fire">احدف</button><button id="dash">تفادي</button><button id="duck">انزل</button></div>
+</div>
+<div id="pause"><div>
+  <h2>استراحة شاي</h2>
+  <button id="resume">كمّل لعب</button>
+  <dl class="keys"><dt>W A S D</dt><dd>حركة</dd><dt>الماوس</dt><dd>توجيه، ودوس مطوّل لحدفة أقوى</dd><dt>Space</dt><dd>تفادي سريع</dd><dt>C أو كليك يمين</dt><dd>انزل ورا البارتشن</dd><dt>Q أو العجلة</dt><dd>بدّل الأداة</dd><dt>V</dt><dd>منظور أول / ثالث</dd></dl>
+  <label class="lab" for="sens">حساسية التوجيه</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1">
+  <button id="qual"></button><button id="mute"></button><button id="quit">اخرج من المكتب</button>
+</div></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+

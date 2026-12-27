@@ -1,0 +1,156 @@
+/* ---------- rules, projectiles, bots ---------- */
+const COLORS = ['#e4572e', '#2f8f83', '#d8a020', '#4a7fd0', '#b0488f', '#6f9a3a', '#c06a3a', '#6a6fd0'];
+const ents = new Map(), shots = [], events = { t: [], h: [], p: [] }, seen = new Map(); let seq = 1;
+const G = { r: 0, ph: 'w', u: 0, w: {}, win: null, L: 1 }, opt = { name: '', char: 0, floor: 1, bots: 4, lives: 1 };
+const PLAY = 100, GOAL = 5; let me = null, scene, spectate = null, lastHost = null, hostSince = 0;
+const r2 = v => Math.round(v * 100) / 100, hash = s => { let h = 0; for (const c of s) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h); };
+const isHost = () => Net.host() === Net.id;
+const inRound = e => e.active === G.r, alive = e => e.alive && inRound(e);
+const height = e => e.crouch ? 1.12 : 1.76;
+function ent(id, kind) {
+  let e = ents.get(id); if (e) return e;
+  e = { id, kind, x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, crouch: false, alive: true, lives: 1, active: -1, charge: 0, held: 0, name: '', char: 0, color: COLORS[hash(id) % COLORS.length], safe: 0 };
+  e.person = new Person(scene); ents.set(id, e); return e;
+}
+function drop(id) { const e = ents.get(id); if (!e) return; e.person.dispose(); ents.delete(id); if (spectate === e) spectate = null; }
+function setName(e, n) { if (e.name === n) return; e.name = n; if (e.tag) { e.tag.material.map.dispose(); e.tag.material.dispose(); e.tag.removeFromParent(); } if (e.kind != 'me') { e.tag = nameTag(n, e.color); e.person.tag = e.tag; scene.add(e.tag); } UI.dirty = true; }
+
+/* throwing */
+function aimVelocity(o, tgt, v, drag) {
+  const dx = tgt.x - o.x, dz = tgt.z - o.z, d = Math.max(.3, Math.hypot(dx, dz)), dy = tgt.y - o.y; let vy = 0, vh = v;
+  for (let i = 0; i < 6; i++) { vh = Math.sqrt(Math.max(v * v * .3, v * v - vy * vy)); const q = Math.min(.8, drag * d / vh), t = -Math.log(1 - q) / drag; vy = Math.min(v * .8, dy / t + 4.9 * t); }
+  return new THREE.Vector3(dx / d * vh, vy, dz / d * vh);
+}
+const handPos = (e, out = new THREE.Vector3()) => { const c = Math.cos(e.yaw), s = Math.sin(e.yaw); out.set(e.x + c * .24 - s * .28, e.crouch ? 1.2 : 1.72, e.z - s * .24 - c * .28); const chest = { x: e.x, y: out.y, z: e.z }, t = segHit(chest, out); if (t < 1) { out.x = e.x + (out.x - e.x) * t * .6; out.z = e.z + (out.z - e.z) * t * .6; } return out; };
+function launch(e, item, o, v, own) {
+  const it = ITEMS[item], m = new THREE.Mesh(it.geo, it.mat); m.castShadow = true; scene.add(m); m.position.copy(o); m.rotation.set(Math.random() * 6, e ? e.yaw : 0, Math.random() * 6);
+  shots.push({ item, owner: e ? e.id : '?', p: o.clone(), v: v.clone(), av: new THREE.Vector3((Math.random() - .5) * 22, (Math.random() - .5) * 22, (Math.random() - .5) * 22), age: 0, live: true, m, hits: 0, warn: false });
+  if (e) { e.person.throwAnim(); } Snd.whoosh(o);
+  if (own) { events.t.push([seq++, item, e.kind == 'me' ? '' : e.id, r2(o.x), r2(o.y), r2(o.z), r2(v.x), r2(v.y), r2(v.z)]); if (events.t.length > 8) events.t.shift(); }
+}
+const tmp = new THREE.Vector3();
+function stepShots(dt) {
+  for (let i = shots.length - 1; i >= 0; i--) {
+    const s = shots[i], it = ITEMS[s.item]; s.age += dt; const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
+    for (let k = 0; k < n && !s.rest; k++) {
+      s.v.y -= 9.8 * h; s.v.multiplyScalar(1 - it.drag * h); s.p.addScaledVector(s.v, h); const r = Math.min(it.r, .085), floorY = it.lift * .9 + .005;
+      if (s.p.y < floorY) { s.p.y = floorY; const vy = -s.v.y; if (vy > 1) Snd.land(it.snd, s.p, vy / 7); s.live = false; s.v.y = vy > .9 ? vy * .3 : 0; s.v.x *= .72; s.v.z *= .72; s.av.multiplyScalar(.6); s.hits++; if (s.v.length() < .35) { s.rest = true; } }
+      if (s.p.y > CEIL - r) { s.p.y = CEIL - r; s.v.y = -Math.abs(s.v.y) * .3; }
+      for (const c of near(s.p.x, s.p.z)) {
+        const qx = Math.max(c.x0, Math.min(s.p.x, c.x1)), qy = Math.max(c.y0, Math.min(s.p.y, c.y1)), qz = Math.max(c.z0, Math.min(s.p.z, c.z1)); tmp.set(s.p.x - qx, s.p.y - qy, s.p.z - qz); let d = tmp.length(); if (d >= r) continue;
+        if (d < 1e-5) { const a = [s.p.x - c.x0, c.x1 - s.p.x, s.p.y - c.y0, c.y1 - s.p.y, s.p.z - c.z0, c.z1 - s.p.z], j = a.indexOf(Math.min(...a)); tmp.set(j == 0 ? -1 : j == 1 ? 1 : 0, j == 2 ? -1 : j == 3 ? 1 : 0, j == 4 ? -1 : j == 5 ? 1 : 0); s.p.addScaledVector(tmp, a[j] + r); } else { tmp.multiplyScalar(1 / d); s.p.addScaledVector(tmp, r - d); }
+        const vn = s.v.dot(tmp); if (vn < 0) { if (vn < -1.2) { Snd.land(c.tag == 'glass' ? 'glass' : it.snd, s.p, -vn / 10); if (-vn > 6) FX.burst(s.p, s.item, 4); } s.v.addScaledVector(tmp, -1.36 * vn); s.v.multiplyScalar(.8); s.av.multiplyScalar(.7); s.hits++; if (s.hits > 1 || s.v.length() < 6) s.live = false; }
+      }
+      if (s.live && G.ph == 'p') for (const e of ents.values()) {
+        if (e.id === s.owner || !alive(e) || e.safe > 0) continue; const top = height(e), dx = s.p.x - e.x, dz = s.p.z - e.z, rr = .27 + it.r * .8; if (dx * dx + dz * dz > rr * rr || s.p.y > top + it.r * .5 || s.p.y < .05) continue;
+        s.live = false; const imp = s.v.clone(); s.v.multiplyScalar(-.18); s.v.y += 1.6; Snd.thud(s.p); FX.burst(s.p, s.item, 16);
+        if (e.kind == 'me' || (e.kind == 'bot' && isHost())) takeHit(e, s.owner, s.item, imp); else e.person.flinch = 1; break;
+      }
+    }
+    s.m.position.copy(s.p); if (!s.rest) { s.m.rotation.x += s.av.x * dt; s.m.rotation.y += s.av.y * dt; s.m.rotation.z += s.av.z * dt; if (!s.live && s.p.y < .2) { const k = Math.min(1, dt * 10); s.m.rotation.x += (Math.round(s.m.rotation.x / Math.PI) * Math.PI - s.m.rotation.x) * k; s.m.rotation.z += (Math.round(s.m.rotation.z / Math.PI) * Math.PI - s.m.rotation.z) * k; } }
+    if (s.age > 9) { s.m.scale.multiplyScalar(1 - Math.min(.9, dt * 6)); if (s.age > 9.7) { scene.remove(s.m); shots.splice(i, 1); } }
+  }
+}
+function takeHit(e, by, item, imp) {
+  e.lives--; e.safe = 1.3; events.h.push([seq++, e.kind == 'me' ? '' : e.id, by === Net.id ? '' : by, item]); if (events.h.length > 6) events.h.shift(); if (e.lives <= 0) e.alive = false;
+  const fw = -Math.sin(e.yaw) * imp.x - Math.cos(e.yaw) * imp.z; e.person.fallDir = fw > 0 ? -1 : 1; showHit(e, ents.get(by), item);
+}
+function showHit(e, by, item) {
+  if (!e) return; e.person.flinch = 1; UI.feed(by, e, item); if (e.kind == 'me') { UI.hurt(by, item); Snd.lose(); shake = .5; if (!e.alive) document.body.classList.add('out'); } else if (by && by.kind == 'me') UI.scored(e); UI.dirty = true;
+}
+
+/* pick-ups */
+let spotMesh = [];
+function buildSpots() { ITEMS.forEach((it, i) => { const l = spots.filter(s => s.item === i); const m = new THREE.InstancedMesh(it.geo, it.mat, Math.max(1, l.length)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = l.length; l.forEach((s, k) => { s.k = k; place(m, s); }); spotMesh[i] = m; scene.add(m); }); }
+const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _s = new THREE.Vector3();
+function place(m, s) { _m.compose(tmp.set(s.x, s.y, s.z), _q.setFromEuler(_e.set(0, s.rot, 0)), _s.setScalar(s.back > 0 ? 0.0001 : 1)); m.setMatrixAt(s.k, _m); m.instanceMatrix.needsUpdate = true; }
+function takeSpot(i, own) { const s = spots[i]; if (!s || s.back > 0) return false; s.back = 13; place(spotMesh[s.item], s); if (own) { events.p.push([seq++, i]); if (events.p.length > 6) events.p.shift(); } return true; }
+function stepSpots(dt) { for (const s of spots) if (s.back > 0 && (s.back -= dt) <= 0) place(spotMesh[s.item], s); }
+
+/* flying scraps */
+const FX = {
+  n: 0, l: [], init() { this.m = new THREE.InstancedMesh(new THREE.PlaneGeometry(.05, .07), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .9 }), 160); this.m.frustumCulled = false; this.m.castShadow = true; for (let i = 0; i < 160; i++) { this.l.push({ t: 9, p: new THREE.Vector3(0, -5, 0), v: new THREE.Vector3(), a: new THREE.Euler(), s: 1 }); this.m.setColorAt(i, new THREE.Color('#fff')); } scene.add(this.m); },
+  burst(p, item, n) { const c = new THREE.Color(['#f4f2ea', '#b3202a', '#8a3a12', '#3a3e45', '#f3f0e6', '#eceef0', '#2a2d33', '#e6cf9a', '#2a2d33'][item]); for (let i = 0; i < n; i++) { const k = this.n++ % 160, q = this.l[k]; q.t = 0; q.p.copy(p); q.v.set((Math.random() - .5) * 4.4, Math.random() * 3.2, (Math.random() - .5) * 4.4); q.a.set(Math.random() * 6, Math.random() * 6, 0); q.s = item == 4 || item == 0 ? .8 + Math.random() : .25 + Math.random() * .3; this.m.setColorAt(k, i % 3 == 0 && item == 4 ? new THREE.Color('#15396e') : c); } this.m.instanceColor.needsUpdate = true; },
+  step(dt) { this.l.forEach((q, i) => { if (q.t < 3) { q.t += dt; q.v.y -= (q.s > .7 ? 4 : 9.8) * dt; q.v.multiplyScalar(1 - (q.s > .7 ? 2.4 : .6) * dt); q.p.addScaledVector(q.v, dt); if (q.p.y < .012) { q.p.y = .012; q.v.set(0, 0, 0); q.a.x = Math.PI / 2; } else { q.a.x += dt * 7; q.a.y += dt * 5; } } const s = q.t < 2.4 ? q.s : q.t < 3 ? q.s * (3 - q.t) / .6 : 0.0001; _m.compose(q.p, _q.setFromEuler(q.a), _s.setScalar(Math.max(s, .0001))); this.m.setMatrixAt(i, _m); }); this.m.instanceMatrix.needsUpdate = true; },
+};
+
+/* rounds: run only by the host page */
+function living() { return [...ents.values()].filter(alive); }
+function hostTick(dt) {
+  syncBots(); const all = [...ents.values()]; G.L = opt.lives; G.u -= dt;
+  if (G.ph == 'w') { if (all.length >= 2) begin(); return; }
+  if (all.length < 2) { G.ph = 'w'; G.u = 0; return; }
+  if (G.ph == 'c' && G.u <= 0) { G.ph = 'p'; G.u = PLAY; }
+  else if (G.ph == 'p') { const l = living(); if (G.u < PLAY - 1.2 && (l.length <= 1 || G.u <= 0)) { G.ph = 'e'; G.u = 6; G.win = l.length == 1 ? l[0].id : null; if (G.win) { G.w[G.win] = (G.w[G.win] || 0) + 1; if (G.w[G.win] >= GOAL) G.u = 9; } } }
+  else if (G.ph == 'e' && G.u <= 0) { if (Object.values(G.w).some(v => v >= GOAL)) G.w = {}; for (const k in G.w) if (!ents.has(k)) delete G.w[k]; begin(); }
+}
+function begin() { G.r++; G.ph = 'c'; G.u = 4; G.win = null; for (const e of ents.values()) if (e.kind == 'bot') respawn(e); }
+function respawn(e) {
+  const ids = [...ents.keys()].sort(), i = Math.max(0, ids.indexOf(e.id)), s = spawns[(i * 5 + G.r * 3) % spawns.length]; e.x = s[0]; e.z = s[1]; pushOut(e, .32); e.yaw = Math.atan2(e.x, e.z); e.vx = e.vz = 0; e.alive = true; e.lives = G.L; e.active = G.r; e.crouch = false; e.charge = 0; e.person.fall = 0; e.path = null; e.goal = null; e.cool = 1 + Math.random() * 1.5; e.safe = 0;
+}
+let phaseSeen = '';
+function onPhase() { // every page, whenever the round or phase changes
+  const k = G.r + G.ph; if (k === phaseSeen) return; phaseSeen = k; UI.dirty = true;
+  if (G.ph == 'c' && me) { respawn(me); me.pitch = 0; inv.length = 0; sel = 0; spectate = null; document.body.classList.remove('out'); for (const s of spots) if (s.back > 0) { s.back = 0; place(spotMesh[s.item], s); } UI.inv(); }
+  if (G.ph == 'e') { const w = ents.get(G.win); UI.end(w); if (w && w.kind == 'me') Snd.win(); }
+  else UI.end(undefined);
+}
+
+/* bots */
+const BN = 5; let nav = null; const NX = 88, NZ = 60;
+function buildNav() { nav = new Uint8Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const p = { x: -W2 + (i + .5) * .5, z: -D2 + (j + .5) * .5 }, q = { ...p }; pushOut(q, .3); nav[j * NX + i] = Math.hypot(p.x - q.x, p.z - q.z) < .12 ? 1 : 0; } }
+const cellOf = p => Math.max(0, Math.min(NZ - 1, Math.floor((p.z + D2) * 2))) * NX + Math.max(0, Math.min(NX - 1, Math.floor((p.x + W2) * 2)));
+function openCell(c) { if (nav[c]) return c; for (let r = 1; r < 6; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const k = c + a * NX + b; if (nav[k]) return k; } return c; }
+const from = new Int32Array(NX * NZ);
+function findPath(a, b) {
+  const s = openCell(cellOf(b)), g = openCell(cellOf(a)); from.fill(-1); from[s] = s; const q = [s];
+  for (let h = 0; h < q.length; h++) { const c = q[h]; if (c === g) break; const x = c % NX; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { if (x + dx < 0 || x + dx >= NX) continue; const n = c + dx + dz * NX; if (n < 0 || n >= NX * NZ || !nav[n] || from[n] >= 0) continue; if (dx && dz && (!nav[c + dx] || !nav[c + dz * NX])) continue; from[n] = c; q.push(n); } }
+  if (from[g] < 0) return null; const out = []; for (let c = g, i = 0; i < 400; i++) { out.push({ x: -W2 + (c % NX + .5) * .5, z: -D2 + ((c / NX | 0) + .5) * .5 }); if (c === s) break; c = from[c]; } return out;
+}
+function syncBots() {
+  const want = Math.min(BN, opt.bots), used = new Set([...ents.values()].filter(e => e.kind != 'bot').map(e => e.char)), free = CHARS.map((_, i) => i).filter(i => !used.has(i)); for (let i = 0; i < 6; i++) if (!free.includes(i)) free.push(i);
+  for (let i = 0; i < BN; i++) { const id = 'b' + i; if (i < want) { if (!ents.has(id)) { const e = ent(id, 'bot'); e.char = free[i % free.length]; setName(e, CHARS[e.char].ar); e.active = -1; const s = spawns[(i * 5 + 2) % spawns.length]; e.x = s[0]; e.z = s[1]; e.skill = .75 + (i * .37 % 1) * .5; e.cool = 2; } } else drop(id); }
+}
+const eye = (e, h = 1.5) => ({ x: e.x, y: e.crouch ? Math.min(h, .95) : h, z: e.z });
+const sees = (a, b) => segHit(eye(a, 1.6), eye(b, 1.45)) >= .999;
+function botTick(e, dt) {
+  if (!e.skill) e.skill = 1; if (G.ph != 'p') e.cool = 1.8 + (e.skill * 7 % 1) * 1.8; e.cool = (e.cool ?? 2) - dt; e.think = (e.think || 0) - dt; e.dash = Math.max(0, (e.dash || 0) - dt); e.duck = Math.max(0, (e.duck || 0) - dt); e.safe -= dt;
+  if (!alive(e)) { e.vx = e.vz = 0; e.charge = 0; return; }
+  if (e.think <= 0) {
+    e.think = .35 + Math.random() * .3; let best = null, bd = 1e9; for (const o of ents.values()) { if (o === e || !alive(o)) continue; const d = Math.hypot(o.x - e.x, o.z - e.z) * (sees(e, o) ? 1 : 1.8) * (o.id === e.tid ? .8 : 1); if (d < bd) { bd = d; best = o; } } e.tid = best?.id; e.see = best ? sees(e, best) : false;
+    if (best && (!e.goal || Math.hypot(e.goal.x - e.x, e.goal.z - e.z) < .8 || Math.random() < .16)) { const a = Math.random() * 6.28, r = 4 + Math.random() * 5; e.goal = { x: Math.max(-21, Math.min(21, best.x + Math.cos(a) * r)), z: Math.max(-14, Math.min(14, best.z + Math.sin(a) * r)) }; e.path = findPath(e, e.goal); e.pi = 0; }
+  }
+  // dodge what is about to land
+  if (e.dash <= 0) for (const s of shots) { if (!s.live || s.owner === e.id || s.seenBy === e.id) continue; const dx = e.x - s.p.x, dz = e.z - s.p.z, v2 = s.v.x ** 2 + s.v.z ** 2, t = (dx * s.v.x + dz * s.v.z) / Math.max(v2, 1); if (t < 0 || t > .5) continue; const mx = dx - s.v.x * t, mz = dz - s.v.z * t; if (Math.hypot(mx, mz) > .75) continue; s.seenBy = e.id; if (Math.random() < .42 * e.skill) { if (Math.random() < .35) e.duck = .7; else { const l = Math.hypot(s.v.x, s.v.z), k = mx * -s.v.z + mz * s.v.x > 0 ? 1 : -1; e.dash = .9; e.dx = -s.v.z / l * k; e.dz = s.v.x / l * k; } } }
+  let wx = 0, wz = 0; if (e.path && e.pi < e.path.length) { const p = e.path[e.pi]; const dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz); if (d < .4) e.pi++; else { wx = dx / d; wz = dz / d; } }
+  const tgt = ents.get(e.tid); let sp = e.see ? 2.3 : 3.5; if (e.charge > 0) sp = 1.3; if (e.duck > 0) sp = .8; if (e.dash > .62) { wx = e.dx; wz = e.dz; sp = 8; }
+  const k = Math.min(1, dt * 9); e.vx += (wx * sp - e.vx) * k; e.vz += (wz * sp - e.vz) * k; e.crouch = e.duck > 0; const ox = e.x, oz = e.z; e.x += e.vx * dt; e.z += e.vz * dt; pushOut(e); e.stuck = Math.hypot(e.x - ox, e.z - oz) < sp * dt * .25 && (wx || wz) ? (e.stuck || 0) + dt : 0; if (e.stuck > .7) { e.goal = null; e.path = null; e.stuck = 0; }
+  let yaw = e.yaw; if (tgt && e.see) yaw = Math.atan2(-(tgt.x - e.x), -(tgt.z - e.z)); else if (wx || wz) yaw = Math.atan2(-wx, -wz); let dy = ((yaw - e.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; e.yaw += dy * Math.min(1, dt * 7); e.pitch = 0;
+  if (G.ph == 'p' && tgt && alive(tgt) && e.see && e.cool <= 0) { e.charge = Math.min(1, e.charge + dt / .6); if (e.charge >= .95 && Math.abs(dy) < .25) { const it = ITEMS[e.held], o = handPos(e), d = Math.hypot(tgt.x - e.x, tgt.z - e.z), v = it.v * .93, t = d / v, err = (.22 + d * .045) / e.skill, lead = .35 + Math.random() * .65; const aim = { x: tgt.x + tgt.vx * t * lead + (Math.random() - .5) * err * 2.4, y: (tgt.crouch ? .8 : 1.25) + (Math.random() - .5) * err, z: tgt.z + tgt.vz * t * lead + (Math.random() - .5) * err * 2.4 }; launch(e, e.held, o, aimVelocity(o, aim, v, it.drag), true); e.charge = 0; e.cool = (1.5 + Math.random() * 1.7) / e.skill; e.held = Math.random() < .35 ? 0 : 1 + (Math.random() * 8 | 0); } } else e.charge = Math.max(0, e.charge - dt * 3);
+}
+
+/* what we publish, and what we take in */
+function makeState() {
+  const s = { v: 1, f: Net.floor, n: opt.name.slice(0, 18), k: opt.char, j: Net.joined, s: [r2(me.x), r2(me.z), r2(me.yaw % 6.2832), r2(me.pitch), (me.alive ? 1 : 0) | (me.crouch ? 2 : 0), me.lives, me.active, r2(me.charge), me.held, r2(me.vx), r2(me.vz)], t: events.t, h: events.h, p: events.p, g: null, b: null };
+  if (isHost()) { s.g = { r: G.r, ph: G.ph, u: Math.round(G.u * 10) / 10, w: G.w, win: G.win === Net.id ? '' : G.win, L: G.L, hw: 1 }; s.b = [...ents.values()].filter(e => e.kind == 'bot').map(e => [e.id, r2(e.x), r2(e.z), r2(e.yaw % 6.2832), 0, (e.alive ? 1 : 0) | (e.crouch ? 2 : 0), e.lives, e.active, r2(e.charge), e.held, r2(e.vx), r2(e.vz), e.char]); }
+  return s;
+}
+function takeS(e, a) { e.tx = num(a[0], -W2, W2); e.tz = num(a[1], -D2, D2); e.tyaw = num(a[2], -7, 7); e.tpitch = num(a[3], -1.5, 1.5); const f = num(a[4], 0, 3) | 0, was = e.alive; e.alive = !!(f & 1); e.crouch = !!(f & 2); e.lives = num(a[5], 0, 5) | 0; e.active = num(a[6], -1, 1e9, -1) | 0; e.charge = num(a[7], 0, 1); e.held = num(a[8], -1, ITEMS.length - 1) | 0; e.tvx = num(a[9], -9, 9); e.tvz = num(a[10], -9, 9); if (was !== e.alive) UI.dirty = true; if (e.x === 0 && e.z === 0 || Math.hypot(e.tx - e.x, e.tz - e.z) > 4) { e.x = e.tx; e.z = e.tz; e.yaw = e.tyaw; } }
+function readPeers() {
+  const hostId = Net.host();
+  if (hostId !== lastHost) { lastHost = hostId; hostSince = performance.now(); if (hostId === Net.id) for (const e of ents.values()) if (e.kind == 'bot') { e.goal = null; e.path = null; } }
+  for (const [id, d] of Net.peers) {
+    const e = ent(id, 'peer'); e.char = num(d.k, 0, CHARS.length - 1) | 0; setName(e, (typeof d.n == 'string' && d.n.trim().slice(0, 18)) || 'زميل'); takeS(e, d.s);
+    const idOf = k => k === '' ? id : k === Net.id ? me?.id : k, first = !seen.has(id); if (first) { seen.set(id, 0); UI.dirty = true; } const mark = seen.get(id); let top = mark;
+    const fresh = l => (Array.isArray(l) ? l : []).filter(a => Array.isArray(a) && num(a[0], 0, 1e9) > mark && (top = Math.max(top, a[0]), !first));
+    for (const a of fresh(d.t)) { const o = new THREE.Vector3(num(a[3], -W2, W2), num(a[4], 0, CEIL), num(a[5], -D2, D2)), v = new THREE.Vector3(num(a[6], -25, 25), num(a[7], -25, 25), num(a[8], -25, 25)); const w = ents.get(idOf(a[2])); if (w && w.kind != 'me' && shots.length < 60) launch(w, num(a[1], 0, ITEMS.length - 1) | 0, o, v, false); }
+    for (const a of fresh(d.h)) { const v = ents.get(idOf(a[1])); if (v && v.kind != 'me') showHit(v, ents.get(idOf(a[2])), num(a[3], 0, ITEMS.length - 1) | 0); }
+    for (const a of fresh(d.p)) takeSpot(num(a[1], 0, 999) | 0, false); seen.set(id, top);
+  }
+  for (const e of [...ents.values()]) if (e.kind == 'peer' && !Net.peers.has(e.id)) { UI.note(e.name + ' خرج من المكتب'); seen.delete(e.id); drop(e.id); }
+  if (hostId !== Net.id) { const d = Net.peers.get(hostId), g = d?.g; if (g && typeof g == 'object') { G.r = num(g.r, 0, 1e9) | 0; G.ph = ['w', 'c', 'p', 'e'].includes(g.ph) ? g.ph : 'w'; G.u = num(g.u, 0, 200); G.L = num(g.L, 1, 3, 1) | 0; const w = {}; if (g.w && typeof g.w == 'object') for (const k of Object.keys(g.w).slice(0, 20)) w[k] = num(g.w[k], 0, 99) | 0; if (JSON.stringify(w) != JSON.stringify(G.w)) { G.w = w; UI.dirty = true; } G.win = g.win === '' ? hostId : typeof g.win == 'string' ? g.win : null; }
+    const have = new Set(); for (const a of Array.isArray(d?.b) ? d.b.slice(0, BN) : []) { if (!Array.isArray(a) || !/^b\d$/.test(a[0])) continue; have.add(a[0]); const e = ent(a[0], 'bot'); e.char = num(a[12], 0, CHARS.length - 1) | 0; setName(e, CHARS[e.char].ar); takeS(e, a.slice(1)); } if (d) for (const e of [...ents.values()]) if (e.kind == 'bot' && !have.has(e.id)) drop(e.id); }
+}
+function follow(e, dt) { // smooth a remote body towards its last report
+  if (e.tx === undefined) return; e.tx += e.tvx * dt; e.tz += e.tvz * dt; const k = Math.min(1, dt * 13); e.x += (e.tx - e.x) * k; e.z += (e.tz - e.z) * k; const d = ((e.tyaw - e.yaw + Math.PI * 5) % (Math.PI * 2)) - Math.PI; e.yaw += d * k; e.pitch += (e.tpitch - e.pitch) * k; e.vx += (e.tvx - e.vx) * k; e.vz += (e.tvz - e.vz) * k;
+}
