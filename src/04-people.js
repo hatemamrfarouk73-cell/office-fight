@@ -28,6 +28,15 @@ const sampleY = (c, t) => { const f = (t * c.fps) % c.n, a = Math.floor(f); retu
 // soft contact shadow used when live shadows are off
 let blobGeo, blobMat;
 function blobShadow(w = .95) { if (!blobGeo) { blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); blobMat = new THREE.MeshBasicMaterial({ map: tex(canvas(64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(0,0,0,.62)'); r.addColorStop(.5, 'rgba(0,0,0,.3)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), { repeat: false }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); } const m = new THREE.Mesh(blobGeo, blobMat); m.scale.set(w, 1, w); m.position.y = .01; m.renderOrder = 1; m.userData.noAO = true; m.userData.blob = true; return m; }
+// t = whole move, hit = moment of contact, cd = until the next one, r = reach, lunge = metres the attacker travels, push = metres the victim does
+const MOVES = [
+  { ar: 'ضربة', t: .4, hit: .15, cd: .6, r: 1.75, dmg: 1, lunge: .2, push: .5 },
+  { ar: 'بوكس شمال', t: .3, hit: .1, cd: .27, r: 1.6, dmg: .5, lunge: .25, push: .2 },
+  { ar: 'بوكس يمين', t: .36, hit: .12, cd: .33, r: 1.6, dmg: .5, lunge: .3, push: .3 },
+  { ar: 'خطافية', t: .46, hit: .18, cd: .46, r: 1.55, dmg: 1, lunge: .25, push: .8 },
+  { ar: 'شلوت', t: .58, hit: .21, cd: .62, r: 2.1, dmg: 1, lunge: .4, push: 1.9 },
+  { ar: 'نطة', t: .72, hit: .4, cd: 1.7, r: 1.7, dmg: 2, lunge: 0, push: 1.8, down: true },
+];
 class Person {
   constructor(scene) { this.root = new THREE.Group(); scene.add(this.root); this.scene = scene; this.char = -1; this.w = { move: 0, run: 0, crouch: 0, cheer: 0 }; this.phase = Math.random(); this.blob = blobShadow(); this.root.add(this.blob); this.t = Math.random() * 3; this.legYaw = 0; this.arm = 0; this.rel = 9; this.fall = 0; this.fallDir = 1; this.flinch = 0; this.heldId = -1; this.tok = 0; this.key = ''; }
   setAvatar(av) { // builds in the background and swaps when ready, so the old look stays until then
@@ -51,7 +60,7 @@ class Person {
   // s: {x,z,yaw,pitch,vx,vz,crouch,charge(0..1),alive,cheer}
   update(dt, s) {
     if (s.av && clips) this.setAvatar(s.av); else if (!s.av) this.setChar(s.char); this.root.position.set(s.x, 0, s.z); if (!this.body) return; this.t += dt; const W = this.w, ease = (k, v, r = 10) => W[k] += (v - W[k]) * Math.min(1, dt * r);
-    const sp = Math.hypot(s.vx, s.vz), f = -Math.sin(s.yaw) * s.vx - Math.cos(s.yaw) * s.vz, side = -Math.cos(s.yaw) * s.vx + Math.sin(s.yaw) * s.vz; // side > 0 = left
+    const sp = this.mv?.k > 3 || s.down > 0 ? 0 : Math.hypot(s.vx, s.vz), f = -Math.sin(s.yaw) * s.vx - Math.cos(s.yaw) * s.vz, side = -Math.cos(s.yaw) * s.vx + Math.sin(s.yaw) * s.vz; // side > 0 = left
     ease('move', s.alive ? Math.min(1, sp / 1.1) : 0); ease('run', sp > 2.4 ? 1 : 0, 7); ease('crouch', s.crouch && s.alive ? 1 : 0, 12); ease('cheer', s.cheer && s.alive ? 1 : 0, 5);
     let ang = 0, dir = 1; if (sp > .4) { ang = Math.atan2(side, f); if (Math.abs(ang) > 1.9) { dir = -1; ang = ang > 0 ? ang - Math.PI : ang + Math.PI; } } this.legYaw += (ang - this.legYaw) * Math.min(1, dt * 9);
     const G = this.g, idle = clips[G + '_idle'], run = clips[G + '_run'], walk = clips[G + '_walk'], cr = clips[G + '_crouch'], ch = clips[G + '_cheer'];
@@ -66,29 +75,44 @@ class Person {
     const yi = sampleY(idle, this.t), ym = yi + (sampleY(run, tr) * W.run + sampleY(walk, tw) * (1 - W.run) - yi) * W.move, yc = sampleY(cr, this.t) + W.move * .1;
     this.hip.position.y = this.restY / idle.y[0] * (ym + (yc - ym) * W.crouch);
     // fall
-    this.fall = s.alive ? 0 : Math.min(1, this.fall + dt * 1.9); const fe = this.fall < .75 ? Math.pow(this.fall / .75, 2) : 1 - Math.sin((this.fall - .75) * 4 * Math.PI) * .035;
+    this.fall = s.alive && !(s.down > 0) ? Math.max(0, this.fall - dt * 2.4) : Math.min(1, this.fall + dt * (s.alive ? 2.8 : 1.9)); const fe = this.fall < .75 ? Math.pow(this.fall / .75, 2) : 1 - Math.sin((this.fall - .75) * 4 * Math.PI) * .035;
     this.blob.visible = quality != 'high'; this.blob.scale.z = .95 + fe * 1.1; this.root.position.set(s.x, 0, s.z); this.root.rotation.set(0, s.yaw + Math.PI, 0); this.body.rotation.set(-fe * Math.PI / 2 * .985 * this.fallDir, this.legYaw * (s.alive ? .85 : 0), 0, 'XYZ'); this.body.position.set(0, fe * .13, this.fallDir * fe * .55);
     this.root.updateWorldMatrix(false, true);
-    const b = this.b;
-    if (s.alive) {
+    const b = this.b; if (this.flash > 0 || this.lit) { this.flash -= dt; const on = this.flash > 0; if (on !== this.lit) { this.lit = on; this.body.traverse(o => { if (o.isMesh && o.material.emissive && o !== this.held) { o.material.emissive.set(on ? '#ff3a24' : '#000'); o.material.emissiveIntensity = on ? .4 : 1; } }); } }
+    if (s.alive && fe < .35) {
       const tw2 = -this.legYaw * .85; this.worldRot(b.Bip01_Spine, AY, tw2 * .5); this.worldRot(b.Bip01_Spine2, AY, tw2 * .5); const pt = -(s.pitch || 0) * (1 - W.cheer);
       this.worldRot(b.Bip01_Spine1, AX, pt * .35); this.worldRot(b.Bip01_Head, AX, pt * .4);
-      if (this.flinch > 0) { this.flinch -= dt * 2.4; const k = Math.sin(Math.max(0, this.flinch) * Math.PI); this.worldRot(b.Bip01_Spine1, AX, -.5 * k); this.worldRot(b.Bip01_Head, AX, -.35 * k); }
+      if (this.flinch > 0) { this.flinch -= dt * 2.4; const k = Math.sin(Math.max(0, this.flinch) * Math.PI); this.worldRot(b.Bip01_Spine1, AX, -.6 * k); this.worldRot(b.Bip01_Spine1, AY, (this.hs || 0) * .55 * k); this.worldRot(b.Bip01_Head, AX, -.5 * k); this.worldRot(b.Bip01_Head, AY, (this.hs || 0) * .7 * k); }
       // throwing arm: wind up behind the head, then whip forward
       this.rel += dt; const side = (this.rel < .4 ? this.style : ITEMS[Math.max(0, this.heldId)].style) == 'side', dur = this.style == 'flick' ? .24 : side ? .42 : .34, thr = this.rel < dur ? this.rel / dur : 0; this.arm += ((s.charge > 0 ? .55 + .45 * s.charge : 0) - this.arm) * Math.min(1, dt * (s.charge > 0 ? 13 : 8));
       let up = this.arm * 2.75, fore = this.arm * 1.15, tws = -this.arm * .35; if (thr) { const k = thr < .4 ? thr / .4 : 1 - (thr - .4) / .6; up = thr < .4 ? 2.75 - 1.3 * k : 1.45 * k; fore = (1 - Math.min(1, thr / .35)) * 1.1; tws = .4 * k; }
-      if (side && up > .01) { // sidearm, the whole trunk turns into it
+      if ((this.rel < .4 ? this.style : ITEMS[Math.max(0, this.heldId)].style) == 'both') { // a chair takes two hands: carried at the chest, heaved from overhead
+        const u = thr ? 2.7 - 1.9 * Math.min(1, thr * 1.6) : 1.05 + 1.65 * this.arm, f = thr ? .15 : .55 - .25 * this.arm; this.worldRot(b.Bip01_Spine1, AX, thr ? .35 * Math.sin(thr * Math.PI) : -.2 * this.arm); for (const [S, k] of [['R', 1], ['L', -1]]) { this.worldRot(b[`Bip01_${S}_UpperArm`], AX, -u); this.worldRot(b[`Bip01_${S}_Forearm`], AX, -f); this.worldRot(b[`Bip01_${S}_Forearm`], AY, k * .15); }
+      } else if (side && up > .01) { // sidearm, the whole trunk turns into it
         const a = thr ? 1 - Math.max(0, thr - .5) * 2 : this.arm, sw = thr ? Math.sin(Math.min(1, thr * 1.7) * Math.PI / 2) * a : -this.arm; this.worldRot(b.Bip01_Spine1, AY, sw * .75); this.worldRot(b.Bip01_R_UpperArm, AZ, -1.15 * a); this.worldRot(b.Bip01_R_UpperArm, AY, (thr ? 1.25 * sw : -.35 * this.arm)); this.worldRot(b.Bip01_R_Forearm, AY, thr ? 0 : .9 * this.arm);
       } else if (up > .01) { this.worldRot(b.Bip01_Spine1, AY, tws); this.worldRot(b.Bip01_R_UpperArm, AX, -up); this.worldRot(b.Bip01_R_Forearm, AX, fore); }
       else if (this.held && W.cheer < .3) { this.worldRot(b.Bip01_R_UpperArm, AX, -.3); this.worldRot(b.Bip01_R_Forearm, AX, -.75); }
       this.gotT = Math.max(0, (this.gotT || 0) - dt); this.gr = (this.gr || 0) + ((s.grab > 0 || this.gotT > 0 || s.guard ? 1 : 0) - (this.gr || 0)) * Math.min(1, dt * 22); // both hands out in front to catch
       if (this.gr > .02) for (const [S, k] of [['R', -1], ['L', 1]]) { this.worldRot(b[`Bip01_${S}_UpperArm`], AX, -1.05 * this.gr); this.worldRot(b[`Bip01_${S}_Forearm`], AX, -.55 * this.gr); this.worldRot(b[`Bip01_${S}_Forearm`], AY, k * -.3 * this.gr); }
-      if (this.pu > 0) { this.pu -= dt * 3.4; const k = Math.sin(Math.max(0, this.pu) * Math.PI), S = this.lefty ? 'L' : 'R'; this.worldRot(b.Bip01_Spine1, AY, (this.lefty ? -.45 : .45) * k); this.worldRot(b[`Bip01_${S}_UpperArm`], AX, -1.5 * k); this.worldRot(b[`Bip01_${S}_Forearm`], AX, -.1 * k); } // a straight punch
+      this.fight(dt, s);
     } else { this.worldRot(b.Bip01_R_UpperArm, AZ, -.9 * fe); this.worldRot(b.Bip01_L_UpperArm, AZ, .9 * fe); this.worldRot(b.Bip01_R_Thigh, AX, -.35 * fe); this.worldRot(b.Bip01_R_Calf, AX, .6 * fe); this.arm = 0; }
     if (this.held) { const sc = this.body.scale.x || 1; this.held.scale.setScalar(1 / sc); this.held.visible = s.alive && (this.rel > .3 || this.sw) && W.cheer < .4;
+      if (ITEMS[this.heldId]?.big) { if (this.held.parent !== this.root) this.root.add(this.held); const a = this.arm; this.held.scale.setScalar(1); this.held.visible &&= !(s.down > 0); this.held.position.set(0, 1.12 + .98 * a, .52 - .45 * a); this.held.rotation.set(-.35 - 2.2 * a, 0, 0); return; }
       const up = s.alive && s.guard && ITEMS[this.heldId]?.guard; if (up) { if (this.held.parent !== this.root) this.root.add(this.held); this.held.position.set(0, s.crouch ? .92 : 1.3, .44); this.held.rotation.set(Math.PI / 2, 0, 0); this.held.scale.setScalar(1.3); } else if (this.held.parent === this.root) { this.held.position.set(.1, .035, 0); this.held.rotation.set(0, 0, 0); b.Bip01_R_Hand?.add(this.held); } }
   }
-  swingAnim(item) { if (!item) { this.pu = 1; this.lefty = !this.lefty; return; } this.throwAnim('side'); this.sw = true; }
+  swingAnim(item, k = 0) { if (k) { this.mv = { k, t: 0 }; return; } this.throwAnim(ITEMS[item].big ? 'both' : 'side'); this.sw = true; }
+  // unarmed moves: 1 jab, 2 cross, 3 hook, 4 front kick, 5 flying kick. Angles are in body space, on top of the walk
+  fight(dt, s) {
+    const b = this.b, m = this.mv; let p = 0; if (m) { m.t += dt; p = m.t / MOVES[m.k].t; if (p >= 1) { this.mv = null; p = 0; } } const k = p ? m.k : 0;
+    this.st = (this.st || 0) + ((s.fight || k ? 1 : 0) - (this.st || 0)) * Math.min(1, dt * 14); const w = this.st * (this.held ? 0 : 1), hit = p ? MOVES[k].hit / MOVES[k].t : 1;
+    const e = !p ? 0 : p < hit ? Math.pow(p / hit, 2.2) : Math.max(0, 1 - (p - hit) / (1 - hit) * 1.15), pre = p && p < hit ? Math.sin(p / hit * Math.PI) : 0; // snaps out, comes back slower
+    if (w > .02) { const L = k == 1 ? e : 0, R = k == 2 ? e : 0, H = k == 3 ? Math.min(1, e + pre * .8) : 0, open = k == 5 ? e : 0;
+      this.worldRot(b.Bip01_Spine1, AY, w * (-.28 - .3 * L + .75 * R + (k == 3 ? 1.05 * e - .5 * pre : 0))); this.worldRot(b.Bip01_Spine1, AX, w * (.1 + .16 * (L + R)));
+      for (const [S, q, x, side] of [['L', L, 0, -1], ['R', R, H, 1]]) { this.worldRot(b[`Bip01_${S}_UpperArm`], AX, w * (-.72 - .84 * q + .55 * x)); this.worldRot(b[`Bip01_${S}_UpperArm`], AZ, w * side * (-1.15 * x - .8 * open)); if (x) this.worldRot(b[`Bip01_${S}_UpperArm`], AY, w * .75 * e); this.worldRot(b[`Bip01_${S}_Forearm`], AX, w * (-1.75 + 1.7 * q + 1.75 * x + .9 * open)); this.worldRot(b[`Bip01_${S}_Forearm`], AY, w * side * (.4 * (1 - q) + 1.25 * x)); }
+      if (!s.crouch && this.w.move < .5) { const g = w * (1 - this.w.move * 2); this.worldRot(b.Bip01_L_Thigh, AX, -.3 * g); this.worldRot(b.Bip01_L_Calf, AX, .32 * g); this.worldRot(b.Bip01_R_Thigh, AX, .2 * g); this.worldRot(b.Bip01_R_Calf, AX, .25 * g); this.body.position.y -= .035 * g; } }
+    if (k == 4) { const c = p < hit ? Math.min(1, p / hit * 1.7) : Math.max(0, 1 - (p - hit) / (1 - hit)); this.worldRot(b.Bip01_Spine1, AX, -.32 * c); this.worldRot(b.Bip01_R_Thigh, AX, -1.55 * c - .1 * e); this.worldRot(b.Bip01_R_Calf, AX, 1.5 * Math.max(0, c - e)); this.worldRot(b.Bip01_R_Foot, AX, -.35 * c); this.worldRot(b.Bip01_L_Calf, AX, .2 * c); }
+    if (k == 5) { const a = Math.sin(Math.min(1, p / .8) * Math.PI); this.body.position.y += .62 * a; this.body.rotation.x -= .42 * a; this.worldRot(b.Bip01_R_Thigh, AX, -1.35 * a); this.worldRot(b.Bip01_R_Calf, AX, 1.2 * Math.max(0, a - e)); this.worldRot(b.Bip01_L_Thigh, AX, -.9 * a); this.worldRot(b.Bip01_L_Calf, AX, 1.75 * a); }
+  }
   throwAnim(st = 'over') { this.sw = false; this.rel = 0; this.arm = 0; this.style = st; }
   dispose() { this.gone = true; this.ring?.material.dispose(); if (this.body?.userData.own) freeAvatar(this.body); this.scene.remove(this.root); this.tag?.removeFromParent(); }
 }

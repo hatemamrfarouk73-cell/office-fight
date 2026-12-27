@@ -24,6 +24,7 @@ const ITEMS = [
   { ar: 'سماعة التليفون', v: 15.5, k: .012, glide: 0, wob: 0, spin: 11, bounce: .2, slide: .6, mass: .75, wind: .38, cool: .7, style: 'over', r: .1, lift: .025, snd: 'plastic' },
   { ar: 'صينية', v: 14.5, k: .018, glide: .45, wob: 0, spin: 16, flat: true, bounce: .34, slide: .8, mass: .8, wind: .45, cool: .8, style: 'side', guard: 3, r: .15, lift: .004, snd: 'metal' },
   { ar: 'كورة ورق', v: 15, k: .075, glide: 0, wob: 1, spin: 9, bounce: .22, slide: .45, mass: .08, wind: .2, cool: .32, style: 'flick', r: .07, lift: .05, snd: 'paper' },
+  { ar: 'كرسي', big: true, v: 10.5, k: .012, glide: 0, wob: 0, spin: 5, bounce: .18, slide: .5, mass: 1.6, wind: .5, cool: 1, dmg: 3, down: true, style: 'both', r: .3, lift: .5, snd: 'plastic' },
 ];
 function buildItems() {
   const std = (rough, metal = 0, o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, ...o });
@@ -48,6 +49,11 @@ function buildItems() {
     () => { const l = [paint(rb(.19, .024, .034, .011), '#2a2d33'), paint(mv(cyl(.027, .025, .03, 24), -.08, -.012), '#2a2d33'), paint(mv(cyl(.027, .025, .03, 24), .08, -.012), '#2a2d33')]; return [merge(l), std(.38)]; },
     () => { const g = new THREE.LatheGeometry([[0, 0], [.165, 0], [.18, .014], [.2, .018], [.199, .022], [.177, .018], [.162, .005], [0, .004]].map(p => new THREE.Vector2(...p)), 48); g.scale(1, 1, .74); return [merge([paint(g, '#cdd2d6')]), std(.26, .8, { side: THREE.DoubleSide })]; },
   ];
-  make.push(make[0]);
+  make.push(make[0], () => { // the office chair, its middle at the origin
+    const l = [], a = (c, g) => l.push(paint(mv(g, 0, -.5, 0), c)), D = '#1d1f22', F = '#30363e';
+    for (let i = 0; i < 5; i++) { const t = i * Math.PI * .4 + .3; a(D, mv(rb(.29, .022, .04, .009), Math.cos(t) * .15, .085, Math.sin(t) * .15, 0, -t, .08)); a(D, mv(cyl(.026, .026, .045, 12), Math.cos(t) * .29, .027, Math.sin(t) * .29, Math.PI / 2, t, 0)); }
+    a('#c4c7ca', mv(cyl(.023, .026, .32, 14), 0, .26)); a(D, mv(rb(.2, .035, .2, .01), 0, .417)); a(F, mv(rb(.5, .075, .49, .034), 0, .472)); a(F, mv(rb(.46, .52, .055, .026), 0, .8, .235, .12)); a(D, mv(rb(.06, .32, .025, .008), 0, .63, .27, .1));
+    for (const s of [-1, 1]) { a(D, mv(rb(.028, .17, .04, .008), s * .27, .585, .04)); a(D, mv(rb(.055, .025, .25, .012), s * .27, .677, .02)); } return [merge(l), std(.8)];
+  });
   make.forEach((f, i) => { const [g, m] = f(); g.computeBoundingSphere(); ITEMS[i].geo = g; ITEMS[i].mat = m; });
 }

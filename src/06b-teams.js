@@ -34,4 +34,4 @@ function caught(e, s) { // decided by whoever owns this body
   else { e.held = s.item; e.cool = .2; e.tid = s.owner; e.grab = 0; e.counter = 2.6; }
   showCatch(e, ents.get(s.owner), s.item);
 }
-function showCatch(e, by, item) { if (!e) return; e.heard = 0; e.person.flinch = 0; e.person.gotT = .3; Snd.caught(e, item, e.kind == 'me' || by?.kind == 'me'); UI.feed(by, e, item, true); if (e.kind == 'me') UI.say('مسكتها!', 'رجّعها له بسرعة', 1100); else if (by?.kind == 'me') UI.say('', ''); }
+function showCatch(e, by, item) { if (!e) return; if (by?.kind == 'me') { settled(e.id); UI.pop({ x: e.x, y: 1.6, z: e.z }, 'مسكها!', 'miss'); } e.heard = 0; e.person.flinch = 0; e.person.gotT = .3; Snd.caught(e, item, e.kind == 'me' || by?.kind == 'me'); UI.feed(by, e, item, true); if (e.kind == 'me') UI.say('مسكتها!', 'رجّعها له بسرعة', 1100); else if (by?.kind == 'me') UI.say('', ''); }

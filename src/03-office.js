@@ -1,6 +1,7 @@
 /* ---------- the office: geometry, colliders, pick-up spots ---------- */
 const W2 = 22, D2 = 15, CEIL = 3.1;
 const colliders = [];   // {x0,y0,z0,x1,y1,z1}
+const breaks = [];     // {type,on,cols,parts:[{k,mesh,start,count}]}
 const spots = [];       // {x,y,z,rot,item,taken}
 const spawns = [[-17, 5], [17, 5.5], [0, 7.6], [-4, -11.5], [4.5, -11.8], [-12, 5], [11, 5.5], [-17.5, -9], [17, -7.5], [4, -2.8], [-12, -11], [-6, 11.5]];
 // every area owns a colour: its carpet, partitions, signs and its patch on the map
@@ -54,7 +55,7 @@ function buildOffice(scene, T) {
   const TILE = { slab: .6, carpet: 1, rug: 1, fab: .32, tint: 1.6, marble: 1.2, wall: 1.6, accent: 1.6, ceiling: 1.2, oak: .9, walnut: .9, fabric: .32, fabric2: .32, chair: .25, sofa: .3 };
   const NOSHADOW = new Set(['glass', 'pane', 'frost', 'light', 'screen', 'names', 'rug', 'slab', 'carpet', 'marble', 'water']), NOAO = new Set(['names', 'glass', 'pane', 'frost', 'water']);
   const bag = {}, I = new THREE.Matrix4(); let mat = I.clone(), rq = 0;
-  const rnd = rngOf(2024);
+  const rnd = rngOf(2024); let cur = -1; const breakable = (type, fn) => { cur = breaks.length; breaks.push({ type, on: true, cols: [], parts: [] }); fn(); cur = -1; };
   const at = (x, z, rot, fn, y = 0) => { const p = mat, q = rq; mat = mat.clone().multiply(new THREE.Matrix4().makeRotationY(rot * Math.PI / 2).setPosition(x, y, z)); rq += rot; fn(); mat = p; rq = q; };
   const add = (k, g) => {
     g = g.index ? g.toNonIndexed() : g; if (k.includes('#')) { const c = k.slice(k.indexOf('#')); k = k.slice(0, k.indexOf('#')); paint(g, k == 'fab' ? calm(c, .3) : c); } // 'fab#2f74b5': a painted material
@@ -63,9 +64,9 @@ function buildOffice(scene, T) {
       for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let a, c; if (ay >= ax && ay >= az) { a = p.getX(i); c = p.getZ(i); if (swap) [a, c] = [c, a]; } else if (ax > az) { a = p.getZ(i); c = p.getY(i); if (up) [a, c] = [c, a]; } else { a = p.getX(i); c = p.getY(i); if (up) [a, c] = [c, a]; } u[i * 2] = a / s + o; u[i * 2 + 1] = c / s + o; }
       g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
     } else if (k != 'screen' && k != 'names') g.deleteAttribute('uv');
-    g.deleteAttribute('uv1'); g.applyMatrix4(mat); (bag[k] ||= []).push(g);
+    g.deleteAttribute('uv1'); g.applyMatrix4(mat); g.userData = { br: cur }; (bag[k] ||= []).push(g);
   };
-  const col = (x, y, z, w, h, d, tag) => { const v = [new THREE.Vector3(x - w / 2, y, z - d / 2).applyMatrix4(mat), new THREE.Vector3(x + w / 2, y + h, z + d / 2).applyMatrix4(mat)]; const c = { x0: Math.min(v[0].x, v[1].x), x1: Math.max(v[0].x, v[1].x), z0: Math.min(v[0].z, v[1].z), z1: Math.max(v[0].z, v[1].z), y0: v[0].y, y1: v[1].y, tag }; colliders.push(c); };
+  const col = (x, y, z, w, h, d, tag) => { const v = [new THREE.Vector3(x - w / 2, y, z - d / 2).applyMatrix4(mat), new THREE.Vector3(x + w / 2, y + h, z + d / 2).applyMatrix4(mat)]; const c = { x0: Math.min(v[0].x, v[1].x), x1: Math.max(v[0].x, v[1].x), z0: Math.min(v[0].z, v[1].z), z1: Math.max(v[0].z, v[1].z), y0: v[0].y, y1: v[1].y, tag }; if (cur >= 0) { c.br = cur; breaks[cur].cols.push(c); } colliders.push(c); };
   // box sitting on y; c = also collide; r = rounded edge
   const box = (k, x, y, z, w, h, d, { r = 0, c = false, rx = 0, ry = 0, rz = 0 } = {}) => { const g = r ? rb(w, h, d, r) : new THREE.BoxGeometry(w, h, d); mv(g, x, y + h / 2, z, rx, ry, rz); add(k, g); if (c) col(x, y, z, w, h, d, c); };
   const tube = (k, x, y, z, a, b, h, s = 20) => add(k, mv(cyl(a, b, h, s), x, y + h / 2, z));
@@ -73,25 +74,19 @@ function buildOffice(scene, T) {
   const panel = (canvasEl, w, h, x, y, z, rot, rough = .7) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(canvasEl, { repeat: false }), roughness: rough })); const p = new THREE.Vector3(x, y, z).applyMatrix4(mat); m.position.copy(p); m.rotation.y = (rq + rot) * Math.PI / 2; m.receiveShadow = true; scene.add(m); return m; };
 
   /* --- furniture --- */
-  const monitor = (x, z, i, y = .75) => {
+  const monitor = (x, z, i, y) => breakable('monitor', () => monitorAt(x, z, i, y)), monitorAt = (x, z, i, y = .75) => {
     box('dark', x, y, z, .22, .012, .16, { r: .005 }); box('dark', x, y, z - .03, .045, .16, .018, { r: .004 });
     box('dark', x, y + .11, z - .005, .56, .335, .022, { r: .006 });
     const s = new THREE.PlaneGeometry(.54, .305), u = s.attributes.uv, cx = i % 3, cy = i / 3 | 0; for (let k = 0; k < 4; k++) u.setXY(k, (cx + u.getX(k)) / 3, 1 - (cy + 1 - u.getY(k)) / 2);
     add('screen', mv(s, x, y + .285, z + .0065)); col(x, y, z, .56, .45, .05, 'soft');
   };
   const chair = (x, z, yaw = 0) => {
-    const p = mat; mat = mat.clone().multiply(new THREE.Matrix4().makeRotationY(yaw).setPosition(x, 0, z));
-    for (let i = 0; i < 5; i++) { const a = i * Math.PI * .4 + .3; add('dark', mv(rb(.29, .022, .04, .009), Math.cos(a) * .15, .085, Math.sin(a) * .15, 0, -a, .08)); add('dark', mv(cyl(.026, .026, .045, 12), Math.cos(a) * .29, .027, Math.sin(a) * .29, Math.PI / 2, a, 0)); }
-    tube('chrome', 0, .1, 0, .023, .026, .32, 14); box('dark', 0, .4, 0, .2, .035, .2, { r: .01 });
-    box('chair', 0, .435, 0, .5, .075, .49, { r: .034 });
-    add('chair', mv(rb(.46, .52, .055, .026), 0, .8, .235, .12)); box('dark', 0, .47, .27, .06, .32, .025, { r: .008, rx: .1 });
-    for (const s of [-1, 1]) { box('dark', s * .27, .5, .04, .028, .17, .04, { r: .008 }); box('dark', s * .27, .665, .02, .055, .025, .25, { r: .012 }); }
-    mat = p; const v = new THREE.Vector3(x, 0, z).applyMatrix4(mat); colliders.push({ x0: v.x - .24, x1: v.x + .24, z0: v.z - .24, z1: v.z + .24, y0: 0, y1: .52, tag: 'soft' });
+    const v = new THREE.Vector3(x, 0, z).applyMatrix4(mat), c = { x0: v.x - .24, x1: v.x + .24, z0: v.z - .24, z1: v.z + .24, y0: 0, y1: .52, tag: 'soft' }; colliders.push(c); spot(11, x, 0, z, yaw); spots.at(-1).col = c;
   };
   const folderRow = (x, y, z, n) => { for (let i = 0; i < n; i++) { if (rnd() < .12) continue; const k = ['folderB', 'folderR', 'folderG', 'folderK', 'folderB'][rnd() * 5 | 0]; box(k, x + i * .082, y, z, .074, .31, .26, { r: .003 }); box('paper', x + i * .082, y + .14, z + .131, .05, .11, .002); } };
   const papers = (x, z, y = .75) => { for (let i = 0; i < 3; i++) box('paper', x + (rnd() - .5) * .02, y + i * .0022, z, .21, .002, .297, { ry: (rnd() - .5) * .22 }); };
   const pens = (x, z, y = .75) => { tube('dark', x, y, z, .036, .034, .095, 20); ['folderB', 'red', 'dark', 'folderG'].forEach((k, i) => add(k, mv(cyl(.004, .004, .15, 8), x + Math.cos(i * 1.7) * .016, y + .1, z + Math.sin(i * 1.7) * .016, Math.sin(i * 1.7) * .16, 0, -Math.cos(i * 1.7) * .16))); };
-  const plant = (x, z, s = 1, y = 0) => {
+  const plant = (x, z, s, y) => s > .6 ? breakable('plant', () => plantAt(x, z, s, y)) : plantAt(x, z, s, y), plantAt = (x, z, s = 1, y = 0) => {
     tube('white', x, y, z, .17 * s, .13 * s, .34 * s, 28); tube('soil', x, y + .325 * s, z, .155 * s, .155 * s, .02 * s, 24);
     for (let i = 0; i < 26; i++) { const a = i * 2.4, t = .3 + rnd() * .7, len = (.42 + rnd() * .4) * s, g = new THREE.PlaneGeometry(.11 * s, len, 2, 5), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const v = p.getY(k) / len + .5; p.setX(k, p.getX(k) * Math.sin(Math.min(1, v * 1.02 + .06) * Math.PI) * 1.1); p.setZ(k, -Math.pow(v, 2) * .3 * s * t + Math.abs(p.getX(k)) * .3); p.setY(k, v * len); } g.computeVertexNormals(); mv(g, 0, 0, 0, -t * .75, 0, 0); add('leaf', mv(g, x + Math.cos(a) * .03, y + (.34 + (i % 5) * .085) * s, z + Math.sin(a) * .03, 0, a, 0)); }
     if (s > .6) { tube('soil', x, y + .3 * s, z, .012, .016, .5 * s, 8); col(x, y, z, .34 * s, 1.1 * s, .34 * s, 'soft'); }
@@ -113,7 +108,7 @@ function buildOffice(scene, T) {
   const partition = (x, z, w, h, k = 'fabric', glassTop = 0) => { // along x
     box('alu', x, 0, z, w, .06, .05); box(k, x, .06, z, w, h - .085, .045); box('alu', x, h - .025, z, w, .025, .055);
     for (const s of [-1, 1]) box('alu', x + s * (w / 2), 0, z, .035, h, .058); col(x, 0, z, w, h, .06, 'part');
-    if (glassTop) { box('glass', x, h, z, w - .04, glassTop, .012); box('alu', x, h + glassTop, z, w, .025, .035); for (const s of [-1, 1]) box('alu', x + s * (w / 2), h, z, .035, glassTop + .025, .04); col(x, h, z, w, glassTop, .05, 'glass'); }
+    if (glassTop) { breakable('glass', () => { box('glass', x, h, z, w - .04, glassTop, .012); col(x, h, z, w, glassTop, .05, 'glass'); }); box('alu', x, h + glassTop, z, w, .025, .035); for (const s of [-1, 1]) box('alu', x + s * (w / 2), h, z, .035, glassTop + .025, .04); }
   };
   const cluster = (x, z, rot, k) => at(x, z, rot, () => {
     partition(0, 0, 3.4, 1.32, k); at(0, 0, 1, () => { partition(-.62, 0, 1.18, 1.32, k); partition(.62, 0, 1.18, 1.32, k); });
@@ -123,7 +118,7 @@ function buildOffice(scene, T) {
   const shelves = (x, z, rot, w = 1.8) => at(x, z, rot, () => { for (const s of [-1, 1]) box('oak', s * w / 2, 0, 0, .03, 2.1, .34); for (let i = 0; i < 6; i++) box('oak', 0, .05 + i * .405, 0, w, .025, .34); box('white', 0, .05, -.165, w, 2.05, .01); for (let i = 0; i < 5; i++) folderRow(-w / 2 + .09, .075 + i * .405, .01, Math.floor((w - .1) / .082)); col(0, 0, 0, w, 2.1, .36, 'solid'); });
   const glassWall = (x0, x1, gaps, label) => { // along local x, z = 0
     let a = x0; for (const [g0, g1] of [...gaps, [x1, x1]]) {
-      const w = g0 - a; if (w > .05) { const c = (a + g0) / 2; box('alu', c, 0, 0, w, .08, .07); box('alu', c, 2.6, 0, w, .06, .07); box('wall', c, 2.66, 0, w, CEIL - 2.66, .12); const n = Math.max(1, Math.round(w / 1.5)); for (let i = 0; i <= n; i++) box('alu', a + w * i / n, 0, 0, .05, 2.66, .07); box('glass', c, .08, 0, w, 2.52, .012); box('frost', c, .95, .009, w, .42, .002); col(c, 0, 0, w, CEIL, .1, 'glass'); }
+      const w = g0 - a; if (w > .05) { const c = (a + g0) / 2; box('alu', c, 0, 0, w, .08, .07); box('alu', c, 2.6, 0, w, .06, .07); box('wall', c, 2.66, 0, w, CEIL - 2.66, .12); const n = Math.max(1, Math.round(w / 1.5)); for (let i = 0; i <= n; i++) box('alu', a + w * i / n, 0, 0, .05, 2.66, .07); for (let i = 0; i < n; i++) { const pw = w / n, px = a + pw * (i + .5); breakable('glass', () => { box('glass', px, .08, 0, pw, 2.52, .012); box('frost', px, .95, .009, pw, .42, .002); col(px, 0, 0, pw, 2.6, .1, 'glass'); }); } col(c, 2.6, 0, w, CEIL - 2.6, .1, 'solid'); }
       if (g1 > g0) { const c = (g0 + g1) / 2, gw = g1 - g0; box('alu', c, 2.2, 0, gw, .06, .09); box('glass', c, 2.26, 0, gw, .34, .012); box('alu', c, 2.6, 0, gw, .06, .07); box('wall', c, 2.66, 0, gw, CEIL - 2.66, .12); for (const s of [g0, g1]) box('alu', s, 0, 0, .06, 2.66, .09); }
       a = g1;
     }
@@ -185,7 +180,7 @@ function buildOffice(scene, T) {
   // reception
   at(0, 11.4, 0, () => { box('walnut', 0, 0, .3, 4.4, 1.08, .12); box('walnut', -2.14, 0, -.2, .12, 1.08, 1); box('walnut', 2.14, 0, -.2, .12, 1.08, 1); box('marble', 0, 1.08, .24, 4.6, .04, .42); box('oak', 0, .72, -.12, 4.1, .03, .7); col(0, 0, .24, 4.5, 1.12, .34, 'desk'); col(-2.14, 0, -.2, .12, 1.08, 1, 'desk'); col(2.14, 0, -.2, .12, 1.08, 1, 'desk'); col(0, .66, -.12, 4.1, .09, .6, 'desk'); at(-.9, -.1, 2, () => { monitor(0, -.1, 2); spot(3, 0, .75, .16); }); at(.9, -.1, 2, () => { monitor(0, -.1, 0); spot(3, 0, .75, .16); }); spot(8, 0, 1.12, .24); spot(1, 1.4, 1.12, .24, .4); spot(7, -1.4, 1.12, .24, 1); spot(4, .2, .75, -.1, .3); chair(-.9, -.95, Math.PI); chair(.9, -.95, Math.PI + .3); });
   sofa(-8, 9.2, 0, 2.4); sofa(8.2, 9.2, 0, 2.4); plant(-10, 9, 1.2); plant(10.2, 9, 1.2);
-  const cooler = (x, z, rot) => at(x, z, rot, () => { box('white', 0, 0, 0, .32, .98, .33, { r: .02 }); box('dark', 0, .6, .15, .24, .2, .04); box('red', -.05, .76, .175, .03, .03, .03); box('folderB', .05, .76, .175, .03, .03, .03); tube('water', 0, .98, 0, .135, .135, .3, 28); tube('water', 0, 1.27, 0, .05, .135, .06, 28); col(0, 0, 0, .33, 1.35, .33, 'solid'); });
+  const cooler = (x, z, rot) => breakable('cooler', () => coolerAt(x, z, rot)), coolerAt = (x, z, rot) => at(x, z, rot, () => { box('white', 0, 0, 0, .32, .98, .33, { r: .02 }); box('dark', 0, .6, .15, .24, .2, .04); box('red', -.05, .76, .175, .03, .03, .03); box('folderB', .05, .76, .175, .03, .03, .03); tube('water', 0, .98, 0, .135, .135, .3, 28); tube('water', 0, 1.27, 0, .05, .135, .06, 28); col(0, 0, 0, .33, 1.35, .33, 'solid'); });
   cooler(-12, 7.1, 0); cooler(12.45, -5.2, 0); cooler(-3.45, 6.6, 1);
   for (const [x, z] of [[-5.9, -5.7], [2.1, -5.6], [-10.2, 3.9], [2.3, 4], [-15, 3.4], [16.2, -3.6]]) { add('dark', mv(cyl(.14, .115, .3, 24, true), x, .15, z)); tube('dark', x, 0, z, .115, .115, .01, 24); add('paper', mv(new THREE.IcosahedronGeometry(.055, 1), x, .19, z)); }
   // lifts
@@ -196,7 +191,7 @@ function buildOffice(scene, T) {
   const hue = n => new THREE.Color(ZONES.find(q => q[0] == n)[1]).multiplyScalar(.72).getStyle();
   for (const [n, x, z, r] of [['الإدارة', -20.15, -6.9, 0], ['البوفيه', -20.3, 7.9, 2], ['الأرشيف', 20.15, 7.9, 2], ['الاجتماعات', 20.15, -5.93, 0]]) panel(sign(n, hue(n)), 1.6, .4, x, 2.68, z, r);
   for (const [n, x, z] of [['الحسابات', -8, -7.2], ['المبيعات', 0, -7.2], ['المشتريات', 7.4, -7.2], ['شئون العاملين', -8, 1.8], ['الدعم الفني', 0, 1.8], ['التسويق', 8, 1.8], ['المتابعة', -17, .6], ['خدمة العملاء', 18.4, -2.9], ['الاستراحة', 18.2, 2.2]]) { const s = sign(n, hue(n)); panel(s, 1.9, .475, x, 2.62, z + .012, 0); panel(s, 1.9, .475, x, 2.62, z - .012, 2); for (const d of [-.8, .8]) box('alu', x + d, 2.85, z, .006, CEIL - 2.85, .006); box('white', x, 2.375, z, 1.92, .49, .02); }
-  at(0, D2 - .072, 2, () => panel(canvas(1600, 520, (g, w, h) => { g.fillStyle = '#24434d'; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(0,0,0,.14)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b56a'; g.lineWidth = 9; g.beginPath(); for (let k = 0; k < 3; k++) { g.moveTo(1320, 210 + k * 38); g.bezierCurveTo(1360, 180 + k * 38, 1400, 240 + k * 38, 1450, 205 + k * 38); } g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'right'; g.direction = 'rtl'; g.font = `800 128px ${FONT}`; g.fillText('شركة وادي النيل', 1270, 262); g.font = `500 58px ${FONT}`; g.fillStyle = '#d8b56a'; g.fillText('للتوريدات والخدمات المكتبية', 1266, 362); }), 5.6, 1.82, 0, 1.75, 0, 0));
+  at(0, D2 - .072, 2, () => panel(canvas(1600, 520, (g, w, h) => { g.fillStyle = '#24434d'; g.fillRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(0,0,0,.14)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8b56a'; g.lineWidth = 9; g.beginPath(); for (let k = 0; k < 3; k++) { g.moveTo(1320, 210 + k * 38); g.bezierCurveTo(1360, 180 + k * 38, 1400, 240 + k * 38, 1450, 205 + k * 38); } g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'right'; g.direction = 'rtl'; g.font = `800 118px ${FONT}`; g.fillText('شركة الرويال رامبل', 1270, 262, 1180); g.font = `500 58px ${FONT}`; g.fillStyle = '#d8b56a'; g.fillText('للتوريدات والخدمات المكتبية', 1266, 362); }), 5.6, 1.82, 0, 1.75, 0, 0));
   const poster = fn => canvas(512, 700, (g, w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.direction = 'rtl'; g.textAlign = 'center'; fn(g, w, h); });
   const lines = (g, l, y, z, c, wt = 700) => { g.fillStyle = c; g.font = `${wt} ${z}px ${FONT}`; l.forEach((s, i) => g.fillText(s, 256, y + i * z * 1.4)); };
   const P = [
@@ -214,7 +209,7 @@ function buildOffice(scene, T) {
 
   /* --- bake into one mesh per material --- */
   const statics = [];
-  for (const k in bag) { const g = mergeGeometries(bag[k], false); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M[k]); m.name = k; m.userData.fixed = true; m.castShadow = !NOSHADOW.has(k); m.receiveShadow = k != 'light' && k != 'screen'; m.userData.noAO = NOAO.has(k); if (NOAO.has(k)) m.renderOrder = k == 'frost' ? 3 : 2; m.matrixAutoUpdate = false; scene.add(m); statics.push(m); }
+  for (const k in bag) { const g = mergeGeometries(bag[k], false); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M[k]); m.name = k; m.userData.fixed = true; m.castShadow = !NOSHADOW.has(k); m.receiveShadow = k != 'light' && k != 'screen'; m.userData.noAO = NOAO.has(k); if (NOAO.has(k)) m.renderOrder = k == 'frost' ? 3 : 2; m.matrixAutoUpdate = false; scene.add(m); statics.push(m); let n = 0; for (const q of bag[k]) { const c = q.attributes.position.count, l = q.userData.br >= 0 && breaks[q.userData.br].parts; if (l) { const e = l.at(-1); if (e && e.k == k && e.start + e.count == n) e.count += c; else l.push({ k, mesh: m, start: n, count: c }); } n += c; } }
   // street outside
   const sky = new THREE.Mesh(new THREE.CylinderGeometry(80, 80, 105, 64, 1, true, Math.PI * .72, Math.PI * 1.2), new THREE.MeshBasicMaterial({ map: cairoTexture(), side: THREE.BackSide, color: new THREE.Color(1.12, 1.08, 1.02), fog: false }));
   sky.material.map.wrapS = THREE.RepeatWrapping; sky.material.map.repeat.x = -1; sky.position.y = 9; sky.rotation.y = 0; sky.userData.noAO = true; scene.add(sky);
@@ -231,7 +226,7 @@ function indexColliders() { for (const c of colliders) for (let i = Math.floor((
 const near = (x, z) => grid.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) || [];
 function pushOut(p, r = .3) { // circle against boxes, in place
   for (let it = 0; it < 3; it++) for (const c of near(p.x, p.z)) {
-    if (c.y0 > 1.5 || c.y1 < .12) continue;
+    if (c.off || c.y0 > 1.5 || c.y1 < .12) continue;
     const qx = Math.max(c.x0, Math.min(p.x, c.x1)), qz = Math.max(c.z0, Math.min(p.z, c.z1)), dx = p.x - qx, dz = p.z - qz, d2 = dx * dx + dz * dz;
     if (d2 >= r * r) continue;
     if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (r - d) / d; p.x += dx * k; p.z += dz * k; }
@@ -242,7 +237,7 @@ function pushOut(p, r = .3) { // circle against boxes, in place
 function segHit(a, b, skip) { // first t in 0..1 where the segment meets a box
   let best = 1; const d = [b.x - a.x, b.y - a.y, b.z - a.z];
   for (const c of colliders) {
-    if (skip && c.tag == skip) continue;
+    if (c.off || skip && c.tag == skip) continue;
     let t0 = 0, t1 = best, ok = true; const lo = [c.x0, c.y0, c.z0], hi = [c.x1, c.y1, c.z1], o = [a.x, a.y, a.z];
     for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) { if (o[i] < lo[i] || o[i] > hi[i]) { ok = false; break; } } else { let u = (lo[i] - o[i]) / d[i], v = (hi[i] - o[i]) / d[i]; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) { ok = false; break; } } }
     if (ok && t0 < best) best = t0;

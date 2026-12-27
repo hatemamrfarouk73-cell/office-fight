@@ -79,6 +79,8 @@ legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:b
 #map{position:fixed;top:66px;left:14px;width:176px;padding:0;border:0;background:rgba(16,30,36,.72);border-radius:3px;overflow:hidden;color:#fff;font:700 13px inherit;font-family:inherit}
 #map canvas{display:block;width:100%}#map b{display:flex;align-items:center;gap:7px;padding:3px 8px;direction:rtl}#map i{width:10px;height:10px;border-radius:2px}
 #map.big{width:min(92vw,820px,calc((100dvh - 120px)*1.4));top:50%;left:50%;transform:translate(-50%,-50%);z-index:5}
+.pop{position:fixed;left:0;top:0;font-weight:800;white-space:nowrap;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 12px rgba(0,0,0,.5);z-index:3}.pop.hit,.pop.ouch{direction:ltr}.pop.hit{font-size:46px;color:#ffd23d;-webkit-text-stroke:2px #b3202a;paint-order:stroke fill}.pop.ouch{font-size:40px;color:#ff6a5e}.pop.miss{font-size:24px;color:#eef3f4}
+#lift{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);border:0;border-radius:3px;background:var(--gold);color:var(--ink);font:800 17px inherit;font-family:inherit;padding:12px 18px;min-height:46px}.out #lift{display:none}#bill{display:block;margin-top:4px;font-size:14px}#hp .half{background:linear-gradient(to left,#e5484d 50%,rgba(16,30,36,.6) 50%)}
 #mark{position:fixed;left:0;top:0;width:34px;height:30px;background:#ffc43d;clip-path:polygon(0 0,50% 28%,100% 0,50% 100%);opacity:0;pointer-events:none}.out #mark{display:none}
 #menuBtn{position:fixed;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:3px;background:rgba(16,30,36,.62);padding:0}
 #menuBtn::before{content:"";display:block;width:18px;height:12px;margin:auto;border-block:2.5px solid #fff;background:linear-gradient(#fff,#fff) center/100% 2.5px no-repeat}
@@ -164,18 +166,19 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:1
 </form></section>
 <div id="wait" role="status" hidden>بنركّب شكلك...</div>
 <div class="hud">
-  <div id="lock"></div><div id="mark"></div><div id="cross"></div><div id="threat"></div><div id="hint" class="keys"><b>E</b> <span>امسكها</span></div><div id="hurt"></div>
+  <div id="lock"></div><div id="mark"></div><div id="pops"></div><div id="cross"></div><div id="threat"></div><div id="hint" class="keys"><b>E</b> <span>امسكها</span></div><div id="hurt"></div>
   <div id="top"><div id="time">—</div><div id="net"></div></div>
   <button id="map" aria-label="خريطة المكتب"><canvas></canvas><b><i></i><span></span></b></button><ol id="board"></ol><ul id="feed"></ul><button id="menuBtn" aria-label="القائمة"></button>
   <div id="hp"></div><div id="dashwrap"><div id="dashbar"></div></div><div id="inv"></div>
   <div id="say" role="status" hidden></div><div id="spec" hidden>بتتفرج على <b></b></div>
-  <div id="end" hidden><img alt=""><div><h2></h2><p></p></div></div>
+  <div id="end" hidden><img alt=""><div><h2></h2><p></p><small id="bill"></small></div></div>
   <div class="pad"><div id="stick"><i></i></div><button id="fire">احدف</button><button id="grab">تفادي</button></div>
+  <button id="lift" hidden>شيل الكرسي</button>
 </div>
 <div id="pause"><div>
   <h2>استراحة شاي</h2>
   <button id="resume">كمّل لعب</button>
-  <dl class="keys"><dt>W A S D</dt><dd>حركة</dd><dt>الماوس</dt><dd>توجيه، ودوس مطوّل لحدفة أقوى</dd><dt>M</dt><dd>خريطة المكتب</dd><dt>Space</dt><dd>تفادي، ولو الحاجة قربت منك امسكها، ولو معاك صينية أو دوسيه خليك ضاغط عشان تصد</dd><dt>E</dt><dd>امسك أو صد بس</dd><dt>كليك وانت قريب</dt><dd>اضرب باللي في إيدك، أو بونية لو إيدك فاضية</dd><dt>C أو كليك يمين</dt><dd>انزل ورا البارتشن</dd><dt>Q أو العجلة</dt><dd>بدّل الأداة</dd><dt>V</dt><dd>منظور أول / ثالث</dd></dl>
+  <dl class="keys"><dt>W A S D</dt><dd>حركة</dd><dt>الماوس</dt><dd>توجيه، ودوس مطوّل لحدفة أقوى</dd><dt>M</dt><dd>خريطة المكتب</dd><dt>Space</dt><dd>تفادي، ولو الحاجة قربت منك امسكها، ولو معاك صينية أو دوسيه خليك ضاغط عشان تصد</dd><dt>E</dt><dd>شيل الكرسي القريب، أو امسك أو صد</dd><dt>كليك وانت قريب</dt><dd>اضرب باللي في إيدك. وإيدك فاضية: كرر عشان بوكسات وبعدها شلوت، واجري عليه عشان تنط</dd><dt>R / G</dt><dd>شلوت / نط عليه في أي وقت</dd><dt>C أو كليك يمين</dt><dd>انزل ورا البارتشن</dd><dt>Q أو العجلة</dt><dd>بدّل الأداة</dd><dt>V</dt><dd>منظور أول / ثالث</dd></dl>
   <label class="lab" for="sens">حساسية التوجيه</label><input id="sens" type="range" min="0.3" max="2.5" step="0.1">
   <button id="easy"></button><button id="qual"></button><button id="mute"></button><button id="quit">اخرج من المكتب</button>
 </div></div>
