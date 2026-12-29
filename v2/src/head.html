@@ -10,7 +10,7 @@
 :root{color-scheme:light;--ink:#14262d;--paper:#fbfaf6;--teal:#24434d;--red:#c0202b;--gold:#d8b56a;--line:#cdd3d2}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#24434d;color:var(--ink);font:400 16px/1.5 Alexandria,Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+*{touch-action:manipulation;-webkit-touch-callout:none}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#24434d;color:var(--ink);font:400 16px/1.5 Alexandria,Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -89,7 +89,7 @@ legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:b
 #cross::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 80%,#000 82%);mask:radial-gradient(closest-side,transparent 80%,#000 82%)}
 #lock{position:fixed;left:0;top:0;width:74px;height:74px;opacity:0;pointer-events:none;will-change:transform;background:linear-gradient(var(--red),var(--red)) 0 0/20px 4px,linear-gradient(var(--red),var(--red)) 0 0/4px 20px,linear-gradient(var(--red),var(--red)) 100% 0/20px 4px,linear-gradient(var(--red),var(--red)) 100% 0/4px 20px,linear-gradient(var(--red),var(--red)) 0 100%/20px 4px,linear-gradient(var(--red),var(--red)) 0 100%/4px 20px,linear-gradient(var(--red),var(--red)) 100% 100%/20px 4px,linear-gradient(var(--red),var(--red)) 100% 100%/4px 20px;background-repeat:no-repeat}
 .out #lock{display:none}
-.playing,.playing button{touch-action:none}
+.playing,.playing *{touch-action:none}.playing #pause,.playing #pause *{touch-action:pan-y}
 #cross.hit{animation:hit .5s}
 @keyframes hit{0%{transform:scale(1.9);border-color:var(--red);background:rgba(192,32,43,.5)}100%{transform:none}}
 .out #cross,.out #inv,.out #dashwrap,.out .pad{display:none}

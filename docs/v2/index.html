@@ -17,7 +17,7 @@
 :root{color-scheme:light;--ink:#14262d;--paper:#fbfaf6;--teal:#24434d;--red:#c0202b;--gold:#d8b56a;--line:#cdd3d2}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#24434d;color:var(--ink);font:400 16px/1.5 Alexandria,Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+*{touch-action:manipulation;-webkit-touch-callout:none}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#24434d;color:var(--ink);font:400 16px/1.5 Alexandria,Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -96,7 +96,7 @@ legend,.lab{font-weight:700;font-size:14px;padding:0;margin-bottom:6px;display:b
 #cross::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 80%,#000 82%);mask:radial-gradient(closest-side,transparent 80%,#000 82%)}
 #lock{position:fixed;left:0;top:0;width:74px;height:74px;opacity:0;pointer-events:none;will-change:transform;background:linear-gradient(var(--red),var(--red)) 0 0/20px 4px,linear-gradient(var(--red),var(--red)) 0 0/4px 20px,linear-gradient(var(--red),var(--red)) 100% 0/20px 4px,linear-gradient(var(--red),var(--red)) 100% 0/4px 20px,linear-gradient(var(--red),var(--red)) 0 100%/20px 4px,linear-gradient(var(--red),var(--red)) 0 100%/4px 20px,linear-gradient(var(--red),var(--red)) 100% 100%/20px 4px,linear-gradient(var(--red),var(--red)) 100% 100%/4px 20px;background-repeat:no-repeat}
 .out #lock{display:none}
-.playing,.playing button{touch-action:none}
+.playing,.playing *{touch-action:none}.playing #pause,.playing #pause *{touch-action:pan-y}
 #cross.hit{animation:hit .5s}
 @keyframes hit{0%{transform:scale(1.9);border-color:var(--red);background:rgba(192,32,43,.5)}100%{transform:none}}
 .out #cross,.out #inv,.out #dashwrap,.out .pad{display:none}
@@ -1689,6 +1689,12 @@ const turn = (dx, dy, k) => { if (!me) return; me.yaw -= dx * k * sens; me.pitch
 document.addEventListener('mousemove', e => { if (playing && !paused && !TOUCH && (locked || freeLook)) turn(e.movementX, e.movementY, .0023); });
 // in the menu, dragging the scene turns the figure
 { let id = null, px = 0; const v = $('#view'); v.addEventListener('pointerdown', e => { if (!playing) { id = e.pointerId; px = e.clientX; } }); addEventListener('pointermove', e => { if (e.pointerId === id && !playing) { dollTurn += (e.clientX - px) * .011; px = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === id) id = null; }); }
+// iPhones ignore "no zoom" in the page header: refuse the double tap and the pinch themselves
+{ const hard = { passive: false }, stop = e => { if (e.cancelable) e.preventDefault(); }; let last = 0, sx = 0, sy = 0;
+  for (const n of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(n, stop, hard);
+  document.addEventListener('touchstart', e => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; if (e.target.id == 'view') stop(e); }, hard);
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || e.target.id == 'view') stop(e); }, hard);
+  document.addEventListener('touchend', e => { const now = performance.now(), t = e.changedTouches[0], quick = now - last < 400, moved = Math.hypot(t.clientX - sx, t.clientY - sy) > 12; last = now; if (!quick || !e.cancelable || e.target.closest('input,select')) return; e.preventDefault(); if (!moved) e.target.closest('button,label,a')?.click(); }, hard); } // the refused tap still presses its button
 $('#view').addEventListener('mousedown', e => { if (!playing || TOUCH) return; if (e.button == 0) { if (me?.ghost) ghostTouch(); else firing = true; } if (e.button == 2) duckHold = true; }); addEventListener('mouseup', e => { if (e.button == 0 && !TOUCH) firing = false; if (e.button == 2) duckHold = false; }); addEventListener('contextmenu', e => { if (playing) e.preventDefault(); });
 addEventListener('wheel', e => { if (playing && !paused) { cycle(e.deltaY > 0 ? 1 : -1); } }, { passive: true });
 addEventListener('keydown', e => { if (!playing || /INPUT|SELECT/.test(e.target.tagName)) return; if (e.code == 'Escape' && !locked) { paused = !paused; document.body.classList.toggle('paused', paused); return; } keys[e.code] = true; if (e.repeat) return; if (e.code == 'KeyM') Plan.toggle(); if (e.code == 'Space') e.preventDefault(); if (me?.ghost) { if (e.code == 'KeyE' || e.code == 'KeyF') ghostTouch(); return; } if (e.code == 'Space') guardDown(); if (e.code == 'KeyE' || e.code == 'KeyF') { if (UI.cb) grab(); else if (!sip()) { if (chairAt >= 0) lift(); else grab(); } } if (e.code == 'KeyR') strike(4); if (e.code == 'KeyG') strike(5); if (e.code == 'KeyV') fp = !fp; if (/^Digit[1-4]$/.test(e.code)) { const i = +e.code[5] - 1; if (i < inv.length && !bulky()) { sel = i + 1; UI.inv(); } } if (e.code == 'KeyQ') { cycle(1); } });
