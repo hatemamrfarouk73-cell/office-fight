@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>أرقام حرب المكتب ٣</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbfaf6;color:#14262d;font:400 16px/1.6 Alexandria,Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:28px 18px 48px}h1{margin:0;font-size:28px;color:#24434d}h2{font-size:18px;margin:32px 0 8px;color:#24434d}
+.big{font-size:76px;font-weight:800;line-height:1.1;color:#c0202b;margin-top:18px}.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #cdd3d2}.row b{font-variant-numeric:tabular-nums}
+button{margin-top:28px;width:100%;height:50px;border:0;border-radius:3px;background:#24434d;color:#fff;font:700 17px Alexandria,Tahoma,sans-serif}button:disabled{opacity:.6}
+small{display:block;margin-top:16px;color:#4d5f66;font-size:14px}
+</style></head><body><main>
+<h1>أرقام حرب المكتب ٣</h1><div class="big" id="players">...</div><div>لاعب دخل ولعب</div>
+<h2>الإجمالي</h2><div id="total"></div><h2>جم منين</h2><div id="from"></div><h2>آخر ٧ أيام (لاعبين جداد)</h2><div id="days"></div>
+<button id="again">حدّث الأرقام</button><small id="note" role="status"></small>
+<small>كل متصفح بيتعد لاعب مرة واحدة، فاللي يلعب من موبايل وكمبيوتر بيتعد اتنين. العد بدأ من يوم تركيب العدّاد.</small>
+</main><script>
+const G = 'https://abacus.jasoncameron.dev/get/hatemamrfarouk73-cell.github.io/office-war3-', $ = i => document.getElementById(i);
+const get = async k => { const r = await fetch(G + k, { cache: 'no-store' }); if (r.status == 404) return 0; if (!r.ok) throw Error(r.status); return (await r.json()).value; };
+const total = [['opens', 'فتحوا اللعبة'], ['plays', 'مرات اللعب'], ['rounds', 'جولات اتلعبت للآخر'], ['shares', 'دعوات اتبعتت']];
+const from = [['fb', 'فيسبوك'], ['wa', 'واتساب'], ['ig', 'إنستجرام'], ['tt', 'تيك توك'], ['li', 'لينكدإن'], ['friend', 'دعوة من صاحب'], ['direct', 'لينك عادي']].map(([k, t]) => ['players-' + k, t]);
+const days = () => [...Array(7)].map((_, i) => { const d = new Date(Date.now() - i * 864e5), z = { timeZone: 'Africa/Cairo' }; return ['players-' + d.toLocaleDateString('en-CA', z), d.toLocaleDateString('ar-EG', { ...z, weekday: 'long', day: 'numeric', month: 'long' })]; });
+const n = v => v == null ? 'مش متاح' : v.toLocaleString('en-US');
+async function load() {
+  $('again').disabled = true; $('note').textContent = 'بنجيب الأرقام...'; let bad = 0; const safe = k => get(k).catch(() => { bad++; return null; });
+  const draw = async (id, list) => { const v = await Promise.all(list.map(x => safe(x[0]))); $(id).replaceChildren(...list.map((x, i) => { const r = document.createElement('div'), b = document.createElement('b'); r.className = 'row'; b.textContent = n(v[i]); r.append(x[1], b); return r; })); };
+  await Promise.all([safe('players').then(v => $('players').textContent = n(v)), draw('total', total), draw('from', from), draw('days', days())]);
+  $('note').textContent = bad ? 'فيه أرقام ماوصلتش، جرّب تاني بعد شوية.' : 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG'); setTimeout(() => $('again').disabled = false, 10000);
+}
+$('again').onclick = load; load();
+</script></body></html>
