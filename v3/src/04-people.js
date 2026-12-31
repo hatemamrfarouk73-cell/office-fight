@@ -65,7 +65,8 @@ class Person {
     if (!bone || !ang) return; bone.parent.updateWorldMatrix(true, false); bone.parent.getWorldQuaternion(_q); this.body.getWorldQuaternion(_q2); _v.copy(axis).applyQuaternion(_q2).applyQuaternion(_q.invert()); _q3.setFromAxisAngle(_v, ang); bone.quaternion.premultiply(_q3);
   }
   // s: {x,z,yaw,pitch,vx,vz,crouch,charge(0..1),alive,cheer}
-  update(dt, s) {
+  update(dt, s) { this.pose(dt, s); if (this.body) (this.tie ||= new Lanyard(this)).tick(dt, s); }
+  pose(dt, s) {
     if (s.av && clips) this.setAvatar(s.av); else if (!s.av) this.setChar(s.char); this.root.position.set(s.x, s.y || 0, s.z); if (!this.body) return; this.setGhost(!!s.ghost); this.sipCup(s.drink > 0 && s.alive); this.dieT = s.alive ? 0 : (this.dieT || 0) + dt; this.t += dt; const W = this.w, ease = (k, v, r = 10) => W[k] += (v - W[k]) * Math.min(1, dt * r);
     const sp = this.mv?.k > 3 || s.down > 0 || s.ghost ? 0 : Math.hypot(s.vx, s.vz), f = -Math.sin(s.yaw) * s.vx - Math.cos(s.yaw) * s.vz, side = -Math.cos(s.yaw) * s.vx + Math.sin(s.yaw) * s.vz; // side > 0 = left
     ease('move', s.alive ? Math.min(1, sp / 1.1) : 0); ease('run', sp > 2.4 ? 1 : 0, 7); ease('crouch', s.crouch && s.alive ? 1 : 0, 12); ease('cheer', s.cheer && s.alive ? 1 : 0, 5);
@@ -89,6 +90,7 @@ class Person {
     if (s.alive && fe < .35) {
       const tw2 = -this.legYaw * .85; this.worldRot(b.Bip01_Spine, AY, tw2 * .5); this.worldRot(b.Bip01_Spine2, AY, tw2 * .5); const pt = -(s.pitch || 0) * (1 - W.cheer);
       this.worldRot(b.Bip01_Spine1, AX, pt * .35); this.worldRot(b.Bip01_Head, AX, pt * .4);
+      this.gz = (this.gz || 0) + ((W.cheer > .3 ? 0 : s.look || 0) - (this.gz || 0)) * Math.min(1, dt * 5); this.worldRot(b.Bip01_Neck, AY, this.gz * .35); this.worldRot(b.Bip01_Head, AY, this.gz * .5); const br = Math.sin(this.t * 1.7) * (1 + W.run); this.worldRot(b.Bip01_Spine2, AX, -.012 * br); this.worldRot(b.Bip01_L_Clavicle, AZ, .018 * br); this.worldRot(b.Bip01_R_Clavicle, AZ, -.018 * br); // eyes on the nearest one, and breathing
       if (this.flinch > 0) { this.flinch -= dt * 2.4; const k = Math.sin(Math.max(0, this.flinch) * Math.PI); this.worldRot(b.Bip01_Spine1, AX, -.6 * k); this.worldRot(b.Bip01_Spine1, AY, (this.hs || 0) * .55 * k); this.worldRot(b.Bip01_Head, AX, -.5 * k); this.worldRot(b.Bip01_Head, AY, (this.hs || 0) * .7 * k); }
       // throwing arm: wind up behind the head, then whip forward
       this.rel += dt; const side = (this.rel < .4 ? this.style : ITEMS[Math.max(0, this.heldId)].style) == 'side', dur = this.style == 'flick' ? .24 : side ? .42 : .34, thr = this.rel < dur ? this.rel / dur : 0; this.arm += ((s.charge > 0 ? .55 + .45 * s.charge : 0) - this.arm) * Math.min(1, dt * (s.charge > 0 ? 13 : 8));
@@ -123,7 +125,7 @@ class Person {
     if (k == 5) { const a = Math.sin(Math.min(1, p / .8) * Math.PI); this.body.position.y += .62 * a; this.body.rotation.x -= .42 * a; this.worldRot(b.Bip01_R_Thigh, AX, -1.35 * a); this.worldRot(b.Bip01_R_Calf, AX, 1.2 * Math.max(0, a - e)); this.worldRot(b.Bip01_L_Thigh, AX, -.9 * a); this.worldRot(b.Bip01_L_Calf, AX, 1.75 * a); }
   }
   throwAnim(st = 'over') { this.sw = false; this.rel = 0; this.arm = 0; this.style = st; }
-  dispose() { this.gone = true; this.ring?.material.dispose(); if (this.body?.userData.own) freeAvatar(this.body); this.scene.remove(this.root); this.tag?.removeFromParent(); }
+  dispose() { this.gone = true; this.tie?.dispose(); this.ring?.material.dispose(); if (this.body?.userData.own) freeAvatar(this.body); this.scene.remove(this.root); this.tag?.removeFromParent(); }
 }
 function nameTag(name, color, dept) {
   const c = canvas(512, dept ? 164 : 112, (g, w, h) => { g.font = `700 46px ${FONT}`; g.direction = 'rtl'; const tw = Math.min(480, g.measureText(name).width + 48); g.fillStyle = 'rgba(16,28,34,.72)'; g.beginPath(); g.roundRect((w - tw) / 2, 14, tw, 84, 14); g.fill(); g.fillStyle = color; g.fillRect((w - tw) / 2 + 18, 88, tw - 36, 5); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 56, 440); if (dept) { g.font = `500 32px ${FONT}`; const dw = g.measureText(dept[0]).width + 36; g.fillStyle = dept[1]; g.beginPath(); g.roundRect((w - dw) / 2, 104, dw, 50, 8); g.fill(); g.fillStyle = '#fff'; g.fillText(dept[0], w / 2, 130, 420); } });

@@ -100,7 +100,9 @@ function makeTextures(S) {
 }
 
 /* Cairo from the eighth floor */
+let cityLights = null; // the same skyline as an emissive map: black, except windows with somebody home
 function cairoTexture() {
+  cityLights = canvas(4096, 1024, (g, w, h) => { g.fillRect(0, 0, w, h); }); const L = cityLights.getContext('2d'), rl = rngOf(12), homes = ['#ffcf86', '#ffdca6', '#ffe9c4', '#cfe4ff', '#ffb765'];
   return tex(canvas(4096, 1024, (g, W, H) => {
     const r = rngOf(99), hz = 560;
     let sky = g.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#5b93c8'); sky.addColorStop(.6, '#9cc0dc'); sky.addColorStop(1, '#dcd6c6');
@@ -113,13 +115,13 @@ function cairoTexture() {
       for (let x = -30; x < W + 30;) {
         const w = wMin + r() * (wMax - wMin), h = hMin + r() * (hMax - hMin), top = y0 - h, brick = r() < .34, t = r();
         const base = brick ? [164 + t * 22, 104 + t * 18, 80 + t * 14] : [200 + t * 34, 184 + t * 30, 156 + t * 30], m = base.map((v, i) => v + ([224, 212, 190][i] - v) * haze), col = k => `rgb(${m.map(v => v * k | 0)})`;
-        const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, col(1.03)); gr.addColorStop(.68, col(.98)); gr.addColorStop(.69, col(.8)); gr.addColorStop(1, col(.76)); g.fillStyle = gr; g.fillRect(x, top, w, H - top);
+        const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, col(1.03)); gr.addColorStop(.68, col(.98)); gr.addColorStop(.69, col(.8)); gr.addColorStop(1, col(.76)); g.fillStyle = gr; g.fillRect(x, top, w, H - top); L.fillStyle = '#000'; L.fillRect(x, top, w, H - top);
         if (win) {
           const cw = win, chh = win * 1.35;
           for (let fy = top + chh * .6; fy < Math.min(H, y0 + 240); fy += chh * 1.45) {
             if (brick) { g.fillStyle = col(1.12); g.fillRect(x, fy - chh * .34, w, 2); }
             for (let fx = x + cw * .6; fx < x + w - cw; fx += cw * 1.6) {
-              const q = r(); g.fillStyle = q < .12 ? '#d8d3c4' : q < .3 ? col(.6) : `rgba(${50 + q * 40},${62 + q * 40},${76 + q * 40},${1 - haze})`; g.fillRect(fx, fy, cw, chh);
+              const q = r(); g.fillStyle = q < .12 ? '#d8d3c4' : q < .3 ? col(.6) : `rgba(${50 + q * 40},${62 + q * 40},${76 + q * 40},${1 - haze})`; g.fillRect(fx, fy, cw, chh); if (rl() < .34) { L.globalAlpha = .35 + rl() * .65; L.fillStyle = homes[rl() * 5 | 0]; L.fillRect(fx, fy, cw, chh); L.globalAlpha = 1; }
               if (q > .72) { g.fillStyle = col(1.1); g.fillRect(fx - 2, fy + chh * .75, cw + 4, chh * .4); }
               if (q > .93) { g.fillStyle = '#eceae4'; g.fillRect(fx + cw * .2, fy + chh * 1.05, cw * .7, cw * .45); }
             }
@@ -142,6 +144,9 @@ function cairoTexture() {
   }), { repeat: false });
 }
 
+function cairoNight(day) { // daylight picture turned to dusk, with the lights switched on
+  return tex(canvas(4096, 1024, (g, W, H) => { g.drawImage(day, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#1b2748'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; const s = g.createLinearGradient(0, 250, 0, 640); s.addColorStop(0, 'rgba(60,50,90,0)'); s.addColorStop(1, 'rgba(150,84,52,.32)'); g.fillStyle = s; g.fillRect(0, 0, W, 640); g.filter = 'blur(5px)'; g.globalAlpha = .55; g.drawImage(cityLights, 0, 0); g.filter = 'none'; g.globalAlpha = 1; g.drawImage(cityLights, 0, 0); }), { repeat: false });
+}
 function screenAtlas() {
   return tex(canvas(1536, 1024, g => {
     const cell = (i, fn) => { g.save(); g.translate((i % 3) * 512, (i / 3 | 0) * 512); g.beginPath(); g.rect(0, 0, 512, 512); g.clip(); g.scale(1, 512 / 300); fn(); g.restore(); };
