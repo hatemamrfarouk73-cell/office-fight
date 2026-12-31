@@ -118,7 +118,7 @@ let phaseSeen = '';
 function onPhase() { // every page, whenever the round or phase changes
   const k = G.r + G.ph; if (k === phaseSeen) return; phaseSeen = k; UI.dirty = true;
   if (G.ph == 'c') { mendAll(); freshMatch(); } if (G.ph == 'c' && me) { me.late = false; claims.length = 0; combo = 0; respawn(me); me.pitch = 0; inv.length = 0; sel = 0; spectate = null; document.body.classList.remove('out'); for (const s of spots) if (s.back > 0) { s.back = 0; if (s.col) s.col.off = false; place(spotMesh[s.item], s); } UI.inv(); }
-  if (G.ph == 'e') { const w = G.win ? winner() : null; UI.end(w); if (me && G.win && won(me)) Snd.win(); }
+  if (G.ph == 'e') { const w = G.win ? winner() : null; UI.end(w); if (me) self.__count?.('rounds'); if (me && G.win && won(me)) Snd.win(); }
   else UI.end(undefined);
 }
 

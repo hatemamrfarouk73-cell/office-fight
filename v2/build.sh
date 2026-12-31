@@ -17,9 +17,10 @@ r('  <button id="resume">كمّل لعب</button>','  <button id="resume">كمّ
 r('</style>','#invite{min-height:48px;border:2px solid var(--teal);background:none;color:var(--teal);font-weight:700;border-radius:3px;overflow-wrap:anywhere}\n</style>')
 r('<script type="module">','<script src="../vendor/mqtt.min.js"></script>\n<script type="module">\n')
 os.makedirs('../docs/v2',exist_ok=True)
-page=head+'self.__public = true;\n'+rd('public-room.js')+''.join(parts)+end
+page=head+'self.__public = true;\n'+rd('public-count.js')+rd('public-room.js')+''.join(parts)+end
 page=page.replace("'assets/","'../assets/").replace('`assets/','`../assets/')
 open('../docs/v2/index.html','w',encoding='utf8').write(page)
+shutil.copyfile('src/stats.html','../docs/v2/stats.html')
 P
 # stop here if the joined script does not parse
 command -v node >/dev/null && { t=$(mktemp -d); sed -n '/^<script type="module">/,/^<\/script>/p' ../docs/v2/index.html | sed '1d;$d' > "$t/a.mjs"; node --check "$t/a.mjs"; r=$?; rm -r "$t"; exit $r; }
